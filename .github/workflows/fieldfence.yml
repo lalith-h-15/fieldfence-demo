@@ -1,0 +1,28 @@
+# Fails the pull request when the API exposes a field a reviewer BLOCKED (or any role sees a denied field).
+# Self-contained for this repository: starts the demo target API from the PR's code, with throw-away random tokens (no secrets needed).
+# To protect your own API, replace the "Start the API under test" step and point `config` at your own agent.config.json.
+name: fieldfence
+on:
+  pull_request:
+  push: { branches: [main] }
+permissions: { contents: read }
+jobs:
+  authorization-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Start the API under test
+        run: |
+          for n in S101 FACULTY_A FACULTY_B ADMIN1; do echo "TARGET_TOKEN_$n=$(openssl rand -hex 24)" >> "$GITHUB_ENV"; done
+      - run: |
+          TARGET_PORT=4100 TARGET_HOST=127.0.0.1 TARGET_MODE=demo TARGET_ENV_FILE=/nonexistent npx --no-install tsx packages/target-api/src/server.ts > target.log 2>&1 &
+          for i in $(seq 1 40); do curl -fs http://127.0.0.1:4100/__meta >/dev/null && exit 0; sleep 0.5; done; cat target.log; exit 1
+      - name: FieldFence authorization check
+        uses: ./.github/actions/fieldfence
+        with:
+          config: ci/agent.config.json
+          policy-overrides: ci/fieldfence.overrides.json

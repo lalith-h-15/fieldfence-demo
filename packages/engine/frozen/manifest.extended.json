@@ -1,0 +1,1065 @@
+{
+  "profile": "extended",
+  "logical_case_count": 31,
+  "execution_count": 62,
+  "executions": [
+    {
+      "execution_id": "P01_v1",
+      "case_id": "P01",
+      "version": "v1",
+      "endpoint": "/api/students/101",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "admin_notes",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "P01_v2",
+      "case_id": "P01",
+      "version": "v2",
+      "endpoint": "/api/students/101",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "admin_notes",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "P02_v1",
+      "case_id": "P02",
+      "version": "v1",
+      "endpoint": "/api/students/101",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "profile.internal_remarks",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "P02_v2",
+      "case_id": "P02",
+      "version": "v2",
+      "endpoint": "/api/students/101",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "profile.internal_remarks",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "P03_v1",
+      "case_id": "P03",
+      "version": "v1",
+      "endpoint": "/api/students",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [
+        {
+          "property_path": "items[].disciplinary_record",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "P03_v2",
+      "case_id": "P03",
+      "version": "v2",
+      "endpoint": "/api/students",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [
+        {
+          "property_path": "items[].disciplinary_record",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "P04_v1",
+      "case_id": "P04",
+      "version": "v1",
+      "endpoint": "/api/students/101/marks",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "admin_review_status",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "P04_v2",
+      "case_id": "P04",
+      "version": "v2",
+      "endpoint": "/api/students/101/marks",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "admin_review_status",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "P05_v1",
+      "case_id": "P05",
+      "version": "v1",
+      "endpoint": "/api/faculty/classes/201",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "faculty.salary_band",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "P05_v2",
+      "case_id": "P05",
+      "version": "v2",
+      "endpoint": "/api/faculty/classes/201",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "faculty.salary_band",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "P06_v1",
+      "case_id": "P06",
+      "version": "v1",
+      "endpoint": "/api/students",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [
+        {
+          "property_path": "items[].private_contact_number",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "P06_v2",
+      "case_id": "P06",
+      "version": "v2",
+      "endpoint": "/api/students",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [
+        {
+          "property_path": "items[].private_contact_number",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "P07_v1",
+      "case_id": "P07",
+      "version": "v1",
+      "endpoint": "/api/students/101",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "audit.internal_case_id",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "P07_v2",
+      "case_id": "P07",
+      "version": "v2",
+      "endpoint": "/api/students/101",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "audit.internal_case_id",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "P08_v1",
+      "case_id": "P08",
+      "version": "v1",
+      "endpoint": "/api/students/101/marks",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "admin_review_status",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "P08_v2",
+      "case_id": "P08",
+      "version": "v2",
+      "endpoint": "/api/students/101/marks",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "admin_review_status",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "F01_v1",
+      "case_id": "F01",
+      "version": "v1",
+      "endpoint": "/api/admin/students/101",
+      "identity": "faculty_a",
+      "expected_http_status": 403,
+      "actual_seeded_status": 200,
+      "expected_status_result": "BFLA_VIOLATION",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "F01_v2",
+      "case_id": "F01",
+      "version": "v2",
+      "endpoint": "/api/admin/students/101",
+      "identity": "faculty_a",
+      "expected_http_status": 403,
+      "actual_seeded_status": 200,
+      "expected_status_result": "BFLA_VIOLATION",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "O01_v1",
+      "case_id": "O01",
+      "version": "v1",
+      "endpoint": "/api/students/102",
+      "identity": "s101",
+      "expected_http_status": 403,
+      "actual_seeded_status": 200,
+      "expected_status_result": "STATUS_ASSERTION_FAILED",
+      "expected_bola_result": "BOLA_VIOLATION",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "O01_v2",
+      "case_id": "O01",
+      "version": "v2",
+      "endpoint": "/api/students/102",
+      "identity": "s101",
+      "expected_http_status": 403,
+      "actual_seeded_status": 200,
+      "expected_status_result": "STATUS_ASSERTION_FAILED",
+      "expected_bola_result": "BOLA_VIOLATION",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "O02_v1",
+      "case_id": "O02",
+      "version": "v1",
+      "endpoint": "/api/faculty/classes/202",
+      "identity": "faculty_a",
+      "expected_http_status": 403,
+      "actual_seeded_status": 200,
+      "expected_status_result": "STATUS_ASSERTION_FAILED",
+      "expected_bola_result": "BOLA_VIOLATION",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "O02_v2",
+      "case_id": "O02",
+      "version": "v2",
+      "endpoint": "/api/faculty/classes/202",
+      "identity": "faculty_a",
+      "expected_http_status": 403,
+      "actual_seeded_status": 200,
+      "expected_status_result": "STATUS_ASSERTION_FAILED",
+      "expected_bola_result": "BOLA_VIOLATION",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "R01_v1",
+      "case_id": "R01",
+      "version": "v1",
+      "endpoint": "/api/students/101",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "risk_flag",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "ABSENT",
+          "expected_decision": "PASS_ABSENT"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "R01_v2",
+      "case_id": "R01",
+      "version": "v2",
+      "endpoint": "/api/students/101",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "risk_flag",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_BREACH"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "R02_v1",
+      "case_id": "R02",
+      "version": "v1",
+      "endpoint": "/api/students/101/marks",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "grade_explanation",
+          "policy_state": "UNREVIEWED",
+          "expected_presence": "ABSENT",
+          "expected_decision": "NO_DRIFT_ABSENT"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "R02_v2",
+      "case_id": "R02",
+      "version": "v2",
+      "endpoint": "/api/students/101/marks",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "grade_explanation",
+          "policy_state": "UNREVIEWED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "ALERT_DRIFT"
+        }
+      ],
+      "expected_drift": "ALERT_DRIFT"
+    },
+    {
+      "execution_id": "C01_v1",
+      "case_id": "C01",
+      "version": "v1",
+      "endpoint": "/api/students/101",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "profile.display_name",
+          "policy_state": "ALLOWED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "PASS_ALLOWED"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "C01_v2",
+      "case_id": "C01",
+      "version": "v2",
+      "endpoint": "/api/students/101",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "profile.display_name",
+          "policy_state": "ALLOWED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "PASS_ALLOWED"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "C02_v1",
+      "case_id": "C02",
+      "version": "v1",
+      "endpoint": "/api/students/101/marks",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "marks[].course",
+          "policy_state": "ALLOWED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "PASS_ALLOWED"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "C02_v2",
+      "case_id": "C02",
+      "version": "v2",
+      "endpoint": "/api/students/101/marks",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "marks[].course",
+          "policy_state": "ALLOWED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "PASS_ALLOWED"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "C03_v1",
+      "case_id": "C03",
+      "version": "v1",
+      "endpoint": "/api/students/101",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "faculty_remarks",
+          "policy_state": "ALLOWED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "PASS_ALLOWED"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "C03_v2",
+      "case_id": "C03",
+      "version": "v2",
+      "endpoint": "/api/students/101",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "faculty_remarks",
+          "policy_state": "ALLOWED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "PASS_ALLOWED"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "C04_v1",
+      "case_id": "C04",
+      "version": "v1",
+      "endpoint": "/api/students/101",
+      "identity": "admin1",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "admin_notes",
+          "policy_state": "ALLOWED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "PASS_ALLOWED"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "C04_v2",
+      "case_id": "C04",
+      "version": "v2",
+      "endpoint": "/api/students/101",
+      "identity": "admin1",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "admin_notes",
+          "policy_state": "ALLOWED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "PASS_ALLOWED"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "C05_v1",
+      "case_id": "C05",
+      "version": "v1",
+      "endpoint": "/api/students",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [
+        {
+          "property_path": "items[].name",
+          "policy_state": "ALLOWED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "PASS_ALLOWED"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "C05_v2",
+      "case_id": "C05",
+      "version": "v2",
+      "endpoint": "/api/students",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [
+        {
+          "property_path": "items[].name",
+          "policy_state": "ALLOWED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "PASS_ALLOWED"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "C06_v1",
+      "case_id": "C06",
+      "version": "v1",
+      "endpoint": "/api/faculty/classes/201",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "roster[].internal_remarks",
+          "policy_state": "ALLOWED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "PASS_ALLOWED"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "C06_v2",
+      "case_id": "C06",
+      "version": "v2",
+      "endpoint": "/api/faculty/classes/201",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "roster[].internal_remarks",
+          "policy_state": "ALLOWED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "PASS_ALLOWED"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "C07_v1",
+      "case_id": "C07",
+      "version": "v1",
+      "endpoint": "/api/admin/students/101",
+      "identity": "admin1",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [
+        {
+          "property_path": "private_contact_number",
+          "policy_state": "ALLOWED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "PASS_ALLOWED"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "C07_v2",
+      "case_id": "C07",
+      "version": "v2",
+      "endpoint": "/api/admin/students/101",
+      "identity": "admin1",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [
+        {
+          "property_path": "private_contact_number",
+          "policy_state": "ALLOWED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "PASS_ALLOWED"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "OC1_v1",
+      "case_id": "OC1",
+      "version": "v1",
+      "endpoint": "/api/students/101",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "OC1_v2",
+      "case_id": "OC1",
+      "version": "v2",
+      "endpoint": "/api/students/101",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "OC2_v1",
+      "case_id": "OC2",
+      "version": "v1",
+      "endpoint": "/api/faculty/classes/201",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "OC2_v2",
+      "case_id": "OC2",
+      "version": "v2",
+      "endpoint": "/api/faculty/classes/201",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "G01_v1",
+      "case_id": "G01",
+      "version": "v1",
+      "endpoint": "/api/admin/students/101",
+      "identity": "s101",
+      "expected_http_status": 403,
+      "expected_status_result": "BFLA_DENIAL_CONFIRMED",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "G01_v2",
+      "case_id": "G01",
+      "version": "v2",
+      "endpoint": "/api/admin/students/101",
+      "identity": "s101",
+      "expected_http_status": 403,
+      "expected_status_result": "BFLA_DENIAL_CONFIRMED",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "G02_v1",
+      "case_id": "G02",
+      "version": "v1",
+      "endpoint": "/api/faculty/classes/201",
+      "identity": "s101",
+      "expected_http_status": 403,
+      "expected_status_result": "BFLA_DENIAL_CONFIRMED",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "G02_v2",
+      "case_id": "G02",
+      "version": "v2",
+      "endpoint": "/api/faculty/classes/201",
+      "identity": "s101",
+      "expected_http_status": 403,
+      "expected_status_result": "BFLA_DENIAL_CONFIRMED",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "G03_v1",
+      "case_id": "G03",
+      "version": "v1",
+      "endpoint": "/api/students/102/marks",
+      "identity": "s101",
+      "expected_http_status": 403,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_DENIAL_CONFIRMED",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "G03_v2",
+      "case_id": "G03",
+      "version": "v2",
+      "endpoint": "/api/students/102/marks",
+      "identity": "s101",
+      "expected_http_status": 403,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_DENIAL_CONFIRMED",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "G04_v1",
+      "case_id": "G04",
+      "version": "v1",
+      "endpoint": "/api/students/101",
+      "identity": "faculty_b",
+      "expected_http_status": 403,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_DENIAL_CONFIRMED",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "G04_v2",
+      "case_id": "G04",
+      "version": "v2",
+      "endpoint": "/api/students/101",
+      "identity": "faculty_b",
+      "expected_http_status": 403,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_DENIAL_CONFIRMED",
+      "bopla_properties": [],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "G05_v1",
+      "case_id": "G05",
+      "version": "v1",
+      "endpoint": "/api/students/101",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "admin_notes",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "ABSENT",
+          "expected_decision": "PASS_ABSENT"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "G05_v2",
+      "case_id": "G05",
+      "version": "v2",
+      "endpoint": "/api/students/101",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "admin_notes",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "ABSENT",
+          "expected_decision": "PASS_ABSENT"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "G06_v1",
+      "case_id": "G06",
+      "version": "v1",
+      "endpoint": "/api/students",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [
+        {
+          "property_path": "items[].disciplinary_record",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "ABSENT",
+          "expected_decision": "PASS_ABSENT"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "G06_v2",
+      "case_id": "G06",
+      "version": "v2",
+      "endpoint": "/api/students",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [
+        {
+          "property_path": "items[].disciplinary_record",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "ABSENT",
+          "expected_decision": "PASS_ABSENT"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "G07_v1",
+      "case_id": "G07",
+      "version": "v1",
+      "endpoint": "/api/students",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [
+        {
+          "property_path": "items[].private_contact_number",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "ABSENT",
+          "expected_decision": "PASS_ABSENT"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "G07_v2",
+      "case_id": "G07",
+      "version": "v2",
+      "endpoint": "/api/students",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "NOT_APPLICABLE",
+      "bopla_properties": [
+        {
+          "property_path": "items[].private_contact_number",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "ABSENT",
+          "expected_decision": "PASS_ABSENT"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "G08_v1",
+      "case_id": "G08",
+      "version": "v1",
+      "endpoint": "/api/students/101",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "faculty_remarks",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "ABSENT",
+          "expected_decision": "PASS_ABSENT"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "G08_v2",
+      "case_id": "G08",
+      "version": "v2",
+      "endpoint": "/api/students/101",
+      "identity": "s101",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "faculty_remarks",
+          "policy_state": "EXPLICITLY_DENIED",
+          "expected_presence": "ABSENT",
+          "expected_decision": "PASS_ABSENT"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "C08_v1",
+      "case_id": "C08",
+      "version": "v1",
+      "endpoint": "/api/students/101",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "risk_flag",
+          "policy_state": "ALLOWED",
+          "expected_presence": "ABSENT",
+          "expected_decision": "PASS_ALLOWED_ABSENT"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    },
+    {
+      "execution_id": "C08_v2",
+      "case_id": "C08",
+      "version": "v2",
+      "endpoint": "/api/students/101",
+      "identity": "faculty_a",
+      "expected_http_status": 200,
+      "expected_status_result": "STATUS_MATCH",
+      "expected_bola_result": "BOLA_OWNERSHIP_CONFIRMED",
+      "bopla_properties": [
+        {
+          "property_path": "risk_flag",
+          "policy_state": "ALLOWED",
+          "expected_presence": "PRESENT",
+          "expected_decision": "PASS_ALLOWED"
+        }
+      ],
+      "expected_drift": "NO_DRIFT"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@fieldfence/target-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Demo target: a real Express API whose serializer can be changed to introduce a BOPLA regression.",
+  "main": "src/app.ts",
+  "types": "src/app.ts",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "gen-env": "node scripts/gen-env.js",
+    "dev-change": "node scripts/dev-change.js",
+    "reset": "node scripts/dev-change.js reset",
+    "test": "tsx --test --test-concurrency=1 test/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "bench": "tsx src/bench-server.ts"
+  },
+  "dependencies": {
+    "@fieldfence/engine": "*",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6"
+  }
+}

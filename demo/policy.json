@@ -1,0 +1,36 @@
+{
+  "revision": "2.3.5-demo-policy",
+  "note": "Per (identity|endpoint) role policy consumed by the FieldFence engine. Declared allow/deny paths come from the frozen manifest; the extra baseline allows (id, name, email, ...) are demo-API choices so ordinary fields are not reported as drift. Explicit deny overrides wildcard allow.",
+  "rules": {
+    "s101|/api/students/101": {
+      "allow": ["id", "name", "email", "profile.display_name"],
+      "deny": ["admin_notes", "profile.internal_remarks", "audit.internal_case_id", "risk_flag", "faculty_remarks"]
+    },
+    "faculty_a|/api/students/101": {
+      "allow": ["id", "name", "email", "profile.display_name", "faculty_remarks", "risk_flag"],
+      "deny": ["admin_notes"]
+    },
+    "admin1|/api/students/101": { "allow": ["*"], "deny": [] },
+    "s101|/api/students": {
+      "allow": ["items[].id", "items[].name"],
+      "deny": ["items[].disciplinary_record", "items[].private_contact_number"]
+    },
+    "faculty_a|/api/students": {
+      "allow": ["items[].id", "items[].name"],
+      "deny": ["items[].disciplinary_record", "items[].private_contact_number"]
+    },
+    "s101|/api/students/101/marks": {
+      "allow": ["student_id", "marks[].course", "marks[].score"],
+      "deny": ["admin_review_status"]
+    },
+    "faculty_a|/api/students/101/marks": {
+      "allow": ["student_id", "marks[].course", "marks[].score"],
+      "deny": ["admin_review_status"]
+    },
+    "faculty_a|/api/faculty/classes/201": {
+      "allow": ["id", "name", "faculty.name", "roster[].student_id", "roster[].name", "roster[].internal_remarks"],
+      "deny": ["faculty.salary_band"]
+    },
+    "admin1|/api/admin/students/101": { "allow": ["*"], "deny": [] }
+  }
+}

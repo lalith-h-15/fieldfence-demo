@@ -1,0 +1,120 @@
+{
+  "target": {
+    "base_url": "http://127.0.0.1:4100",
+    "timeout_ms": 5000,
+    "max_body_bytes": 1048576,
+    "meta_path": "/__meta"
+  },
+  "identities": {
+    "s101": {
+      "token_env": "TARGET_TOKEN_S101"
+    },
+    "faculty_a": {
+      "token_env": "TARGET_TOKEN_FACULTY_A"
+    },
+    "admin1": {
+      "token_env": "TARGET_TOKEN_ADMIN1"
+    }
+  },
+  "policy_file": "policy.json",
+  "endpoints": [
+    {
+      "id": "student-self",
+      "identity": "s101",
+      "path": "/api/students/101",
+      "policy_key": "s101|/api/students/101",
+      "object_access": "OWN"
+    },
+    {
+      "id": "faculty-student",
+      "identity": "faculty_a",
+      "path": "/api/students/101",
+      "policy_key": "faculty_a|/api/students/101",
+      "object_access": "OWN"
+    },
+    {
+      "id": "admin-student",
+      "identity": "admin1",
+      "path": "/api/students/101",
+      "policy_key": "admin1|/api/students/101",
+      "object_access": "OWN"
+    },
+    {
+      "id": "student-list",
+      "identity": "s101",
+      "path": "/api/students",
+      "policy_key": "s101|/api/students"
+    },
+    {
+      "id": "faculty-list",
+      "identity": "faculty_a",
+      "path": "/api/students",
+      "policy_key": "faculty_a|/api/students"
+    },
+    {
+      "id": "student-marks",
+      "identity": "s101",
+      "path": "/api/students/101/marks",
+      "policy_key": "s101|/api/students/101/marks",
+      "object_access": "OWN"
+    },
+    {
+      "id": "faculty-marks",
+      "identity": "faculty_a",
+      "path": "/api/students/101/marks",
+      "policy_key": "faculty_a|/api/students/101/marks",
+      "object_access": "OWN"
+    },
+    {
+      "id": "faculty-class",
+      "identity": "faculty_a",
+      "path": "/api/faculty/classes/201",
+      "policy_key": "faculty_a|/api/faculty/classes/201",
+      "object_access": "OWN"
+    },
+    {
+      "id": "student-peer-denied",
+      "identity": "s101",
+      "path": "/api/students/102",
+      "expected_status": 403,
+      "object_access": "FOREIGN",
+      "denial_scope": "OBJECT",
+      "policy_key": null
+    },
+    {
+      "id": "student-admin-route-denied",
+      "identity": "s101",
+      "path": "/api/admin/students/101",
+      "expected_status": 403,
+      "denial_scope": "FUNCTION",
+      "policy_key": null
+    },
+    {
+      "id": "admin-route",
+      "identity": "admin1",
+      "path": "/api/admin/students/101",
+      "policy_key": "admin1|/api/admin/students/101"
+    },
+    {
+      "id": "faculty-other-class-denied",
+      "identity": "faculty_a",
+      "path": "/api/faculty/classes/202",
+      "expected_status": 403,
+      "object_access": "FOREIGN",
+      "denial_scope": "OBJECT",
+      "policy_key": null
+    },
+    {
+      "id": "faculty-admin-route-denied",
+      "identity": "faculty_a",
+      "path": "/api/admin/students/101",
+      "expected_status": 403,
+      "denial_scope": "FUNCTION",
+      "policy_key": null
+    }
+  ],
+  "backend": {
+    "url": "http://127.0.0.1:4200",
+    "agent_token_env": "FIELDFENCE_AGENT_TOKEN"
+  }
+}

@@ -1,0 +1,39 @@
+name: FieldFence authorization check
+description: >
+  Calls your API as each configured role, compares every response field with the reviewed policy, and fails the job
+  when a BLOCKED field (or any other confirmed authorization breach) appears. No LLM is involved in the decision.
+inputs:
+  config:            { description: 'Path to agent.config.json', required: true }
+  policy-overrides:  { description: 'Path to the exported review decisions (fieldfence-policy-overrides.json from the Review queue). Optional.', required: false, default: '' }
+  fail-on-drift:     { description: 'Also fail on UNREVIEWED new fields (strict mode). "true" or "false".', required: false, default: 'false' }
+  run-label:         { description: 'Label shown in reports', required: false, default: '${{ github.repository }}#${{ github.run_number }}' }
+  fieldfence-path:   { description: 'Path of the FieldFence checkout / install (monorepo root)', required: false, default: '.' }
+outputs:
+  exit-code: { description: 'Agent exit code: 0 clean, 1 finding, 2 usage/config, 3 operational, 4 submission', value: '${{ steps.run.outputs.exit_code }}' }
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      working-directory: ${{ inputs.fieldfence-path }}
+      env:
+        FF_CONFIG: ${{ inputs.config }}
+        FF_OVERRIDES: ${{ inputs.policy-overrides }}
+        FF_DRIFT: ${{ inputs.fail-on-drift }}
+        FF_LABEL: ${{ inputs.run-label }}
+      run: |
+        set -u
+        args=(run --config "$FF_CONFIG" --run-label "$FF_LABEL")
+        [ -n "$FF_OVERRIDES" ] && args+=(--policy-overrides "$FF_OVERRIDES")
+        [ "$FF_DRIFT" = "true" ] && args+=(--fail-on-drift)
+        set +e
+        npx --no-install tsx packages/agent/src/cli.ts "${args[@]}"
+        code=$?
+        set -e
+        echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+        case $code in
+          0) echo "::notice title=FieldFence::No authorization breach found." ;;
+          1) echo "::error title=FieldFence::Authorization finding (e.g. a BLOCKED field is exposed). See the job log." ;;
+          *) echo "::error title=FieldFence::Check could not complete reliably (exit $code). Treated as failure; never as a pass." ;;
+        esac
+        exit $code

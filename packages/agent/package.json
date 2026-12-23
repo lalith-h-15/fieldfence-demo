@@ -1,0 +1,21 @@
+{
+  "name": "@fieldfence/agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FieldFence CLI agent: real authenticated GETs, frozen engine, minimal redacted evidence.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "bin": {
+    "fieldfence-agent": "src/cli.ts"
+  },
+  "scripts": {
+    "agent": "tsx src/cli.ts",
+    "test": "tsx --test --test-concurrency=1 test/*.test.ts",
+    "mutation": "node scripts/mutation.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fieldfence/engine": "*",
+    "@fieldfence/contract": "*"
+  }
+}

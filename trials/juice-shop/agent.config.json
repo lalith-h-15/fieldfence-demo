@@ -1,0 +1,248 @@
+{
+ "target": {
+  "base_url": "http://127.0.0.1:3100",
+  "timeout_ms": 5000,
+  "max_body_bytes": 1048576
+ },
+ "identities": {
+  "customer_a": {
+   "token_env": "JUICE_TOKEN_A"
+  },
+  "customer_b": {
+   "token_env": "JUICE_TOKEN_B"
+  },
+  "admin": {
+   "token_env": "JUICE_TOKEN_ADMIN"
+  }
+ },
+ "policy_file": "policy.json",
+ "endpoints": [
+  {
+   "id": "customer_a-rest-user-whoami",
+   "identity": "customer_a",
+   "path": "/rest/user/whoami",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "customer_b-rest-user-whoami",
+   "identity": "customer_b",
+   "path": "/rest/user/whoami",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "admin-rest-user-whoami",
+   "identity": "admin",
+   "path": "/rest/user/whoami",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "customer_a-api-Users-1",
+   "identity": "customer_a",
+   "path": "/api/Users/1",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "customer_b-api-Users-1",
+   "identity": "customer_b",
+   "path": "/api/Users/1",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "admin-api-Users-1",
+   "identity": "admin",
+   "path": "/api/Users/1",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "customer_a-api-Users",
+   "identity": "customer_a",
+   "path": "/api/Users",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "customer_b-api-Users",
+   "identity": "customer_b",
+   "path": "/api/Users",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "admin-api-Users",
+   "identity": "admin",
+   "path": "/api/Users",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "customer_a-api-Products-1",
+   "identity": "customer_a",
+   "path": "/api/Products/1",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "customer_b-api-Products-1",
+   "identity": "customer_b",
+   "path": "/api/Products/1",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "admin-api-Products-1",
+   "identity": "admin",
+   "path": "/api/Products/1",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "customer_a-api-Feedbacks-1",
+   "identity": "customer_a",
+   "path": "/api/Feedbacks/1",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "customer_b-api-Feedbacks-1",
+   "identity": "customer_b",
+   "path": "/api/Feedbacks/1",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "admin-api-Feedbacks-1",
+   "identity": "admin",
+   "path": "/api/Feedbacks/1",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "customer_a-api-Cards",
+   "identity": "customer_a",
+   "path": "/api/Cards",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "customer_b-api-Cards",
+   "identity": "customer_b",
+   "path": "/api/Cards",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "admin-api-Cards",
+   "identity": "admin",
+   "path": "/api/Cards",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "customer_a-api-Addresss",
+   "identity": "customer_a",
+   "path": "/api/Addresss",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "customer_b-api-Addresss",
+   "identity": "customer_b",
+   "path": "/api/Addresss",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "admin-api-Addresss",
+   "identity": "admin",
+   "path": "/api/Addresss",
+   "expected_status": 200,
+   "object_access": "NOT_APPLICABLE"
+  },
+  {
+   "id": "customer_a-api-users-26",
+   "identity": "customer_a",
+   "path": "/api/Users/26",
+   "expected_status": 200,
+   "object_access": "OWN",
+   "denial_scope": "OBJECT"
+  },
+  {
+   "id": "customer_a-rest-basket-6",
+   "identity": "customer_a",
+   "path": "/rest/basket/6",
+   "expected_status": 200,
+   "object_access": "OWN",
+   "denial_scope": "OBJECT"
+  },
+  {
+   "id": "customer_a-api-users-27",
+   "identity": "customer_a",
+   "path": "/api/Users/27",
+   "expected_status": 403,
+   "object_access": "FOREIGN",
+   "denial_scope": "OBJECT"
+  },
+  {
+   "id": "customer_a-rest-basket-7",
+   "identity": "customer_a",
+   "path": "/rest/basket/7",
+   "expected_status": 403,
+   "object_access": "FOREIGN",
+   "denial_scope": "OBJECT"
+  },
+  {
+   "id": "customer_a-api-quantitys-1",
+   "identity": "customer_a",
+   "path": "/api/Quantitys/1",
+   "expected_status": 403,
+   "object_access": "NOT_APPLICABLE",
+   "denial_scope": "FUNCTION"
+  },
+  {
+   "id": "customer_b-api-users-27",
+   "identity": "customer_b",
+   "path": "/api/Users/27",
+   "expected_status": 200,
+   "object_access": "OWN",
+   "denial_scope": "OBJECT"
+  },
+  {
+   "id": "customer_b-rest-basket-7",
+   "identity": "customer_b",
+   "path": "/rest/basket/7",
+   "expected_status": 200,
+   "object_access": "OWN",
+   "denial_scope": "OBJECT"
+  },
+  {
+   "id": "customer_b-api-users-26",
+   "identity": "customer_b",
+   "path": "/api/Users/26",
+   "expected_status": 403,
+   "object_access": "FOREIGN",
+   "denial_scope": "OBJECT"
+  },
+  {
+   "id": "customer_b-rest-basket-6",
+   "identity": "customer_b",
+   "path": "/rest/basket/6",
+   "expected_status": 403,
+   "object_access": "FOREIGN",
+   "denial_scope": "OBJECT"
+  },
+  {
+   "id": "customer_b-api-quantitys-1",
+   "identity": "customer_b",
+   "path": "/api/Quantitys/1",
+   "expected_status": 403,
+   "object_access": "NOT_APPLICABLE",
+   "denial_scope": "FUNCTION"
+  }
+ ]
+}

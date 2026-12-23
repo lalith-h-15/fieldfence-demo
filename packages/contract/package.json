@@ -1,0 +1,15 @@
+{
+  "name": "@fieldfence/contract",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zod schemas for the agent<->backend wire contract. Strict: unknown fields (e.g. a response body) are rejected.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "fieldfence",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build -w @fieldfence/dashboard && npm run build -w @fieldfence/backend",
+    "setup": "node scripts/demo.mjs setup",
+    "demo:setup": "node scripts/demo.mjs setup",
+    "demo:start": "node scripts/demo.mjs start",
+    "demo:backend": "node scripts/demo.mjs backend",
+    "demo:target": "node scripts/demo.mjs target",
+    "demo:agent": "node scripts/demo.mjs agent",
+    "ci:demo": "node scripts/ci-demo.mjs",
+    "demo:reset": "node scripts/demo.mjs reset",
+    "verify": "node scripts/verify.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}

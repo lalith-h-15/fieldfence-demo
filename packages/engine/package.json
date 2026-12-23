@@ -1,0 +1,13 @@
+{
+  "name": "@fieldfence/engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FieldFence security engine: TypeScript adapter around the frozen Revision 2.3.5 policy matcher. No React, no HTTP, no DB.",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "node frozen/test-all.js && tsx --test test/*.test.ts",
+    "test:frozen": "node frozen/test-all.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "types": "src/index.ts"
+}

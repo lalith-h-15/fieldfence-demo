@@ -1,0 +1,29 @@
+{
+  "name": "@fieldfence/backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FieldFence central backend: contract-validated ingest, SQLite, agent/dashboard auth, durable SSE event log.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "start:prod": "node dist/server.cjs",
+    "build": "node scripts/build.js",
+    "admin": "tsx src/cli-admin.ts",
+    "test": "tsx --test --test-concurrency=1 test/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "mutation": "node scripts/mutation.js"
+  },
+  "dependencies": {
+    "@fieldfence/contract": "*",
+    "@fieldfence/engine": "*",
+    "bcryptjs": "^3.0.2",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "esbuild": "^0.25.0",
+    "@fieldfence/agent": "*"
+  }
+}

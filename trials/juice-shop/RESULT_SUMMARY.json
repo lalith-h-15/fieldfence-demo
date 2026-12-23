@@ -1,0 +1,30 @@
+{
+ "target": "OWASP Juice Shop 20.5.0 (commit 2ce4a9b, built from source, API only)",
+ "roles": 3,
+ "role_checks": 31,
+ "verdicts": {
+  "PASS": 19,
+  "CONFIRMED_BOPLA": 4,
+  "DRIFT": 4,
+  "BOLA_VIOLATION": 4
+ },
+ "confirmed_bopla_fields": [
+  "data.deluxeToken",
+  "data.lastLoginIp",
+  "data[].deluxeToken",
+  "data[].lastLoginIp"
+ ],
+ "bola_violations": [
+  "customer_a /api/Users/27",
+  "customer_a /rest/basket/7",
+  "customer_b /api/Users/26",
+  "customer_b /rest/basket/6"
+ ],
+ "review_notices": [
+  "admin /api/Cards: 6 field(s)",
+  "admin /api/Addresss: 11 field(s)",
+  "customer_a /rest/basket/6: 1 field(s)",
+  "customer_b /rest/basket/7: 1 field(s)"
+ ],
+ "note": "Counts only. Policy deny rules and ownership expectations were written by the person running the trial; see README."
+}

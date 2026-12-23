@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.demo/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+coverage/

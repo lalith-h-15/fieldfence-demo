@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: fieldfence-demo
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FIELDFENCE_REVIEWER_USERNAME
+        value: reviewer
+      - key: FIELDFENCE_REVIEWER_PASSWORD
+        sync: false
+      - key: FIELDFENCE_ADMIN_PASSWORD
+        generateValue: true
+      - key: FIELDFENCE_EVIDENCE_KEY
+        generateValue: true
