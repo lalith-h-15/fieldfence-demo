@@ -40,7 +40,7 @@ Authentication is always on. See TWO_COMPUTER.md: bind to the LAN IP, open the p
 ## Not protected / out of scope (be honest in the room)
 
 * **Plain HTTP on the LAN.** Tokens and the session cookie cross the network unencrypted unless you add TLS (a reverse proxy or an SSH/Tailscale tunnel). Use a trusted network or a tunnel; set `FIELDFENCE_COOKIE_SECURE=true` and `FIELDFENCE_TRUST_PROXY=true` behind a TLS proxy.
-* Single dashboard role (any signed-in user can create/revoke agents); no per-agent target scoping; no MFA; no audit log of dashboard actions.
+* Two dashboard roles exist (`admin` and `reviewer`, migration 3 `user_roles`). `reviewer` sessions can view overview/findings/executions/runs/targets/events, inspect the review queue/history/export, submit Allow/Block/Waive decisions (`POST /reviews`), and (when hosted demo mode is enabled) invoke fixed `/demo/scan` and `/demo/reset` controls. `requireAdmin` blocks `reviewer` sessions (`403 FORBIDDEN`) from `GET /agents`, `POST /agents`, `POST /agents/:id/revoke`, and `GET /system`. Only `admin` can manage agents or view system diagnostics. No per-agent target scoping; no MFA; no general audit log of dashboard actions (only `review_decisions` is append-only).
 * Rate limiting is in-memory per process.
 * The SQLite file is not encrypted at rest.
 * A compromised agent computer can submit *consistent but false* facts (e.g. claim the API was clean). The backend verifies internal consistency and the frozen rules, not the agent's honesty or that it really contacted the target.

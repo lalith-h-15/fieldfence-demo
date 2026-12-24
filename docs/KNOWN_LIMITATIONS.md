@@ -10,7 +10,7 @@
 * Load/soak testing: none. Limits are sensible defaults, not measured capacity.
 
 ## Added in revision 3 (review queue, init, CI gate, accuracy, real-API trial)
-* **GitHub Actions: never run.** The workflow/action YAML parses and the action's shell block was executed locally; no run on GitHub, **no recorded clip**.
+* **GitHub Actions: push run passed (Run 3); PR run unverified.** Workflow run #3 ([`51520673367`](https://github.com/lalith-h-15/fieldfence-demo/actions/runs/51520673367), `push` event on commit `56fbcf573ec8262b10b7fda0248456e1641b8e5e`) completed with conclusion `success`. Earlier push runs #1 and #2 failed. No `pull_request`-triggered run exists in Actions history, so PR check execution is unverified. **No recorded clip.**
 * **Real-API trial:** one local run of OWASP Juice Shop 20.5.0 (API only, frontend not built; see trials/juice-shop/README.md). Deny rules and ownership expectations were written by the person running it. Docker image could not be pulled (registry blocked).
 * **Accuracy numbers** are a self-test on planted leak shapes (ACCURACY.md): 20/20 surfaced but 19/20 as confirmed (empty-array leaks are review-only by the frozen rule). Not an independent measurement.
 * The review key assumes the default `identity|path` policy key; custom policy keys are not reviewable. Paths the policy syntax cannot express (e.g. a space in a key) are refused with 422.
@@ -22,7 +22,7 @@
 * **BOLA is a benchmark-derived MVP** (see CLASSIFICATION.md §5): it checks the ownership/denial pairs you configure.
 * The engine, policy and manifest are the frozen Revision 2.3.5 ones: GET requests, JSON responses, property-level policy. No write methods, no GraphQL, no auth-flow testing, no response-header or error-message analysis.
 * The backend verifies *consistency with the frozen rules*, not that an agent honestly contacted the target.
-* One dashboard user role; no MFA; no audit trail of dashboard actions; no per-agent target scoping.
+* Two dashboard roles exist (`admin` and limited `reviewer`): `reviewer` sessions can view dashboard data, inspect/submit Allow/Block/Waive decisions, view review history/export, and (in hosted demo mode only) trigger fixed `/demo/scan` and `/demo/reset` controls, but are blocked (`403`) from agent management (`GET /agents`, `POST /agents`, `POST /agents/:id/revoke`) and `GET /system`. No MFA; no general audit trail of dashboard actions (only `review_decisions` is append-only); no per-agent target scoping.
 * Plain HTTP unless you add TLS; rate limits are in-memory; SQLite is unencrypted at rest; single backend instance (no clustering).
 * SSE replay keeps the newest `FIELDFENCE_EVENT_RETENTION` events (default 5000). A client offline longer gets a `reset` and re-reads over REST (correct, but not incremental). `finding.created` events are capped at 100 per run (the run event carries the total; REST is complete).
 * `demo:reset` deletes data under a running backend; reload the page / restart the backend afterwards.
