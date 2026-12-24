@@ -32,6 +32,20 @@ describe('authentication boundary', () => {
     const login = m.calls.filter((c) => c.path === '/auth/login'); expect(login).toHaveLength(2);
   });
 
+  it('updates default username to demo reviewer when /demo/info resolves after /auth/me', async () => {
+    let resolveDemo!: (v: { body: unknown }) => void;
+    const demoPromise = new Promise<{ body: unknown }>((res) => { resolveDemo = res; });
+    installApi({
+      '/auth/me': unauth,
+      '/demo/info': () => demoPromise as unknown as { body: unknown },
+    });
+    renderApp();
+    const input = (await screen.findByLabelText('Username')) as HTMLInputElement;
+    expect(input.value).toBe('admin');
+    act(() => resolveDemo({ body: { enabled: true, reviewer_username: 'reviewer', reviewer_hint: null } }));
+    await waitFor(() => expect(input.value).toBe('reviewer'));
+  });
+
   it('sends the CSRF header on state-changing requests', async () => {
     const seen: Record<string, string>[] = [];
     installApi({ '/auth/me': unauth, '/auth/login': (_u, init) => { seen.push(init.headers as Record<string, string>); return { status: 401, body: { error: { code: 'X', message: 'x' } } }; } });

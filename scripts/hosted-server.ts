@@ -15,11 +15,11 @@ import type { Server } from 'node:http';
 import { createApp as createTargetApp } from '../packages/target-api/src/app';
 import serializerV2 from '../packages/target-api/src/variants/serializer.v2';
 import { createApp as createBackendApp } from '../packages/backend/src/app';
-import { ensureAdmin } from '../packages/backend/src/bootstrap';
+import { ensureAdmin, ensureReviewer } from '../packages/backend/src/bootstrap';
 import { loadConfig as loadBackendConfig } from '../packages/backend/src/config';
 import { migrate, openDb, resetData } from '../packages/backend/src/db';
 import { policyOverrides } from '../packages/backend/src/reviews';
-import { generateAgentToken, hashPassword } from '../packages/backend/src/security';
+import { generateAgentToken } from '../packages/backend/src/security';
 import { SseHub } from '../packages/backend/src/sse';
 import { loadConfig as loadAgentConfig } from '../packages/agent/src/config';
 import { resolveEvidenceKey } from '../packages/agent/src/evidence';
@@ -61,13 +61,15 @@ async function main(): Promise<void> {
 
   // 2. Configure & migrate Backend DB
   const adminPassword = process.env.FIELDFENCE_ADMIN_PASSWORD || randomBytes(18).toString('base64url');
-  const reviewerUsername = process.env.FIELDFENCE_REVIEWER_USERNAME || 'reviewer';
+  const reviewerUsername = (process.env.FIELDFENCE_REVIEWER_USERNAME ?? 'reviewer').trim() || 'reviewer';
   const reviewerPasswordEnv = process.env.FIELDFENCE_REVIEWER_PASSWORD;
-  if (!reviewerPasswordEnv && process.env.NODE_ENV === 'production') {
+  if ((!reviewerPasswordEnv || reviewerPasswordEnv.trim().length === 0) && process.env.NODE_ENV === 'production') {
     throw new Error('FIELDFENCE_REVIEWER_PASSWORD must be configured in production.');
   }
-  const reviewerPassword = reviewerPasswordEnv || randomBytes(16).toString('base64url');
-  if (!reviewerPasswordEnv) {
+  const reviewerPassword = reviewerPasswordEnv && reviewerPasswordEnv.trim().length > 0
+    ? reviewerPasswordEnv
+    : randomBytes(16).toString('base64url');
+  if (!reviewerPasswordEnv || reviewerPasswordEnv.trim().length === 0) {
     log('FIELDFENCE_REVIEWER_PASSWORD not set; generated an ephemeral in-memory password for local testing (value not logged).');
   }
 
@@ -86,17 +88,9 @@ async function main(): Promise<void> {
   migrate(db);
   await ensureAdmin(db, cfg);
 
-  // Ensure limited demo reviewer account exists with role = 'reviewer'
-  const existingRev = db.prepare('SELECT id FROM users WHERE username = ?').get(reviewerUsername) as { id: number } | undefined;
-  const revHash = await hashPassword(reviewerPassword, cfg.bcryptCost);
-  if (!existingRev) {
-    db.prepare('INSERT INTO users (username, password_hash, role, created_at) VALUES (?,?,?,?)')
-      .run(reviewerUsername, revHash, 'reviewer', new Date().toISOString());
-    log(`created limited reviewer account "${reviewerUsername}"`);
-  } else {
-    db.prepare("UPDATE users SET password_hash = ?, role = 'reviewer' WHERE username = ?")
-      .run(revHash, reviewerUsername);
-  }
+  // Atomically provision the limited demo reviewer account with role = 'reviewer' before accepting requests.
+  const revStatus = await ensureReviewer(db, cfg, { username: reviewerUsername, password: reviewerPassword });
+  log(`${revStatus} limited reviewer account "${reviewerUsername}" (role=reviewer, db=${cfg.dbPath})`);
 
   // Create fresh internal demo agent token (kept in memory only)
   db.prepare("DELETE FROM agents WHERE name = 'demo-agent'").run();

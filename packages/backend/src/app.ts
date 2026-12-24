@@ -179,10 +179,12 @@ export function createApp(d: Deps) {
   api.post('/auth/login', async (req, res) => {
     const { username, password } = (req.body ?? {}) as { username?: unknown; password?: unknown };
     if (typeof username !== 'string' || typeof password !== 'string' || username.length > 80 || password.length > 200) throw new HttpError(400, 'INVALID_REQUEST', 'username and password are required.');
+    const normalizedUsername = username.trim();
+    if (normalizedUsername.length === 0 || password.length === 0) throw new HttpError(400, 'INVALID_REQUEST', 'username and password are required.');
     // Keyed by (client IP, username): an unauthenticated third party can no longer lock the real admin out by failing logins from elsewhere.
-    const loginKey = `${ip(req)}|${username.toLowerCase()}`;
+    const loginKey = `${ip(req)}|${normalizedUsername.toLowerCase()}`;
     if (!loginIp.hit(ip(req)) || !loginUser.hit(loginKey)) throw new HttpError(429, 'RATE_LIMITED', 'Too many login attempts; try again later.');
-    const u = db.prepare('SELECT id, username, role, password_hash FROM users WHERE username = ?').get(username) as { id: number; username: string; role: 'admin' | 'reviewer'; password_hash: string } | undefined;
+    const u = db.prepare('SELECT id, username, role, password_hash FROM users WHERE username = ?').get(normalizedUsername) as { id: number; username: string; role: 'admin' | 'reviewer'; password_hash: string } | undefined;
     const ok = await verifyPassword(password, u?.password_hash ?? DUMMY_HASH);
     if (!u || !ok) throw new HttpError(401, 'INVALID_CREDENTIALS', 'Invalid username or password.');
     loginUser.reset(loginKey);
