@@ -22,4 +22,4 @@ not comparable across runs. Complete response bodies are never written or upload
 
 IDs: `run_id = H(config, --run-label)`, `execution_id = H(run_id, execution_key)`. Same config + label => identical ids.
 
-Mutation testing: `npm run mutation -w @fieldfence/agent` (applies 27 one-line faults and requires the tests to fail; restores files).
+Mutation testing: `npm run mutation -w @fieldfence/agent` (applies 34 one-line faults — 33 non-equivalent + 1 documented equivalent redundant 5xx branch — and requires the tests to fail; restores files).

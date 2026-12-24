@@ -35,6 +35,24 @@ See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for the full list. Su
 - **No independent external security review has been performed** (the same AI model produced the code, tests, and internal audit).
 - **GET JSON responses only** today; no write methods, GraphQL, or automatic BOLA discovery.
 
+## Architecture
+
+FieldFence separates observation from storage so raw API response values and target bearer tokens stay inside the agent by default. Only field paths, policy metadata, endpoint/role identifiers, and keyed HMAC-SHA256 fingerprints are sent to the backend.
+
+```mermaid
+flowchart LR
+  Target["Target API (GET JSON per role)"] -->|GET| Agent["FieldFence Agent (CLI)"]
+  Policy["Policy JSON + Review Overrides"] --> Agent
+  Engine["Frozen Rev 2.3.5 Rule Engine"] <--> Agent
+  Agent -->|"POST redacted evidence (HMAC-SHA256)"| Backend["Central Backend (Express + SQLite)"]
+  Backend -->|"SSE live updates"| Dashboard["Live Dashboard (React SPA)"]
+  Reviewer["Human Reviewer"] -->|"Allow / Block / Waive"| Dashboard
+  Dashboard -->|"Session-authenticated POST"| Backend
+  Backend -.->|"GET policy-overrides (--apply-reviews)"| Agent
+```
+
+**No LLM makes any authorization decision.** Every verdict is produced deterministically by the frozen rule engine and re-validated server-side by the backend.
+
 ## What You Get
 
 | Piece | What it does |
@@ -141,6 +159,33 @@ See [docs/TWO_COMPUTER.md](docs/TWO_COMPUTER.md) for steps, firewall notes, and 
 | `npm run demo:*` | Demo setup, start, backend, target, agent scenarios, and reset. |
 
 **Agent exit codes:** `0` success / clean (drift alone exits `0` unless `--fail-on-drift`), `1` finding or check failure, `2` usage/config error, `3` operational error (or `--apply-reviews` fail-closed when overrides cannot be fetched), `4` backend submission failure.
+
+## Environment Configuration (Placeholders Only)
+
+Never commit real `.env` files, passwords, or tokens. Use the provided `.env.example` templates and pass secrets through environment variables:
+
+| Variable | Purpose |
+|---|---|
+| `TARGET_TOKEN_S101`, `TARGET_TOKEN_FACULTY_A`, `TARGET_TOKEN_FACULTY_B`, `TARGET_TOKEN_ADMIN1` | Per-role bearer tokens sent only by the agent to the target API. |
+| `FIELDFENCE_AGENT_TOKEN` | Separate bearer token used by the agent to authenticate to the backend. |
+| `FIELDFENCE_EVIDENCE_KEY` | Optional ≥ 32-char secret for keyed `HMAC-SHA256` fingerprints (ephemeral 32-byte key used if unset). |
+| `FIELDFENCE_ADMIN_PASSWORD` | Bootstrap dashboard admin password (≥ 12 chars, non-weak). |
+| `FIELDFENCE_REVIEWER_PASSWORD` | Required in hosted demo mode for the limited `reviewer` account. |
+
+## GitHub Actions Integration
+
+Use the composite action in `.github/actions/fieldfence` and pass a unique `run-label` from your calling workflow:
+
+```yaml
+- name: FieldFence authorization check
+  uses: ./.github/actions/fieldfence
+  with:
+    config: ci/agent.config.json
+    policy-overrides: ci/fieldfence.overrides.json
+    run-label: gh-${{ github.run_id }}
+```
+
+By default, `fail-on-drift` is `'false'` (only confirmed breaches fail with exit `1`). Set `fail-on-drift: 'true'` to also fail on unreviewed `DRIFT` fields.
 
 ## Documentation
 
