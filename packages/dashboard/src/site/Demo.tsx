@@ -9,7 +9,6 @@ import { ChangeView, EventLog, ExplainerPanel, FindingsPanel, PipelinePanel, Req
 
 type Phase = 'idle' | 'starting' | 'live' | 'error';
 const FEATURED = 'student-self';
-const STEP_DELAY_MS = 2800;
 
 export function Demo() {
   const [manifest, setManifest] = useState<Manifest | null>(null);
@@ -20,16 +19,20 @@ export function Demo() {
   const [stages, setStages] = useState<Stage[]>([]);
   const [events, setEvents] = useState<DemoEvent[]>([]);
   const [complete, setComplete] = useState(false);
-  const [playing, setPlaying] = useState(true);
   const [busy, setBusy] = useState(false);
   const [focus, setFocus] = useState(0);
-  const [follow, setFollow] = useState(true);
   const [sel, setSel] = useState(FEATURED);
   const runRef = useRef<string | null>(null);
+  const inFlightRef = useRef(false);
+  const epochRef = useRef(0);
 
   useEffect(() => {
     const ac = new AbortController();
-    demoApi.manifest(ac.signal).then(setManifest).catch((e: unknown) => { if ((e as Error).name === 'AbortError') return; if (e instanceof DemoError && e.code === 'DEMO_DISABLED') setDisabled(true); else setErr('Cannot reach the FieldFence server.'); });
+    demoApi.manifest(ac.signal).then(setManifest).catch((e: unknown) => {
+      if ((e as Error).name === 'AbortError') return;
+      if (e instanceof DemoError && e.code === 'DEMO_DISABLED') setDisabled(true);
+      else setErr('Cannot reach the FieldFence server.');
+    });
     return () => ac.abort();
   }, []);
 
@@ -40,38 +43,85 @@ export function Demo() {
     return () => { window.removeEventListener('pagehide', bye); bye(); };
   }, []);
 
-  const clear = () => { setStages([]); setEvents([]); setComplete(false); setFocus(0); setFollow(true); setSel(FEATURED); setErr(null); };
-
-  const start = useCallback(async () => {
-    const old = runRef.current; runRef.current = null;
-    if (old) await demoApi.reset(old).catch(() => undefined);
-    clear(); setPhase('starting'); setPlaying(true);
-    try {
-      const r = await demoApi.start();
-      runRef.current = r.run.id; setRunId(r.run.id); setEvents(r.run.events); setPhase('live');
-    } catch (e) { setPhase('error'); setErr(e instanceof DemoError ? e.message : 'Could not start the demo.'); }
+  const clear = useCallback(() => {
+    setStages([]); setEvents([]); setComplete(false); setFocus(0); setSel(FEATURED); setErr(null);
   }, []);
 
-  const advance = useCallback(async () => {
-    const id = runRef.current; if (!id) return;
+  const reset = useCallback(async () => {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
+    const epoch = ++epochRef.current;
+    const old = runRef.current; runRef.current = null;
     setBusy(true);
     try {
-      const r = await demoApi.advance(id);
-      setStages((s) => { const n = [...s, r.stage]; if (follow) setFocus(n.length - 1); return n; });
-      setEvents((e) => [...e, ...r.events]); setComplete(r.complete);
-    } catch (e) {
-      setPlaying(false);
-      if (e instanceof DemoError && e.status === 404) { setErr('This demo session expired. Replay to start a fresh one.'); setPhase('error'); }
-      else if (e instanceof DemoError && e.status === 429) setErr(e.message);
-      else { setErr(e instanceof DemoError ? e.message : 'A stage failed.'); setPhase('error'); }
-    } finally { setBusy(false); }
-  }, [follow]);
+      if (old) await demoApi.reset(old).catch(() => undefined);
+      if (epochRef.current !== epoch) return;
+      setRunId(null);
+      clear();
+      setPhase('idle');
+    } finally {
+      if (epochRef.current === epoch) { inFlightRef.current = false; setBusy(false); }
+    }
+  }, [clear]);
 
-  useEffect(() => {
-    if (phase !== 'live' || !playing || busy || complete || !runId) return;
-    const t = setTimeout(() => { void advance(); }, stages.length === 0 ? 900 : STEP_DELAY_MS);
-    return () => clearTimeout(t);
-  }, [phase, playing, busy, complete, runId, stages.length, advance]);
+  const start = useCallback(async () => {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
+    const epoch = ++epochRef.current;
+    const old = runRef.current; runRef.current = null;
+    clear(); setPhase('starting'); setBusy(true);
+    try {
+      if (old) await demoApi.reset(old).catch(() => undefined);
+      if (epochRef.current !== epoch) return;
+      const r = await demoApi.start();
+      if (epochRef.current !== epoch) {
+        void demoApi.reset(r.run.id).catch(() => undefined);
+        return;
+      }
+      runRef.current = r.run.id; setRunId(r.run.id); setEvents(r.run.events); setPhase('live');
+      // Execute only Stage 1 immediately on Start Demo, then pause indefinitely for presenter control.
+      const first = await demoApi.advance(r.run.id);
+      if (epochRef.current !== epoch) return;
+      setStages([first.stage]);
+      setFocus(0);
+      setEvents((e) => [...e, ...first.events]);
+      setComplete(first.complete);
+    } catch (e) {
+      if (epochRef.current !== epoch) return;
+      setPhase('error');
+      setErr(e instanceof DemoError ? e.message : 'Could not start the demo.');
+    } finally {
+      if (epochRef.current === epoch) { inFlightRef.current = false; setBusy(false); }
+    }
+  }, [clear]);
+
+  const advance = useCallback(async () => {
+    const id = runRef.current;
+    if (!id || inFlightRef.current || complete || phase !== 'live') return;
+    inFlightRef.current = true;
+    const epoch = epochRef.current;
+    setBusy(true); setErr(null);
+    try {
+      const r = await demoApi.advance(id);
+      if (epochRef.current !== epoch || runRef.current !== id) return;
+      setStages((s) => { const n = [...s, r.stage]; setFocus(n.length - 1); return n; });
+      setEvents((e) => [...e, ...r.events]);
+      setComplete(r.complete);
+    } catch (e) {
+      if (epochRef.current !== epoch || runRef.current !== id) return;
+      if (e instanceof DemoError && e.status === 404) {
+        setErr('This demo session expired. Reset or Replay to start a fresh one.');
+        setPhase('error');
+      } else if (e instanceof DemoError && (e.status === 429 || e.status === 409)) {
+        setErr(e.message);
+      } else {
+        setErr(e instanceof DemoError ? e.message : 'A stage failed.');
+        setPhase('error');
+      }
+    } finally {
+      if (epochRef.current === epoch) { inFlightRef.current = false; setBusy(false); }
+    }
+  }, [complete, phase]);
 
   // ------------------------------------------------------------------ derived view state
   const stage = stages[focus];
@@ -86,21 +136,27 @@ export function Demo() {
   const nextIdx = complete ? null : stages.length;
   const checks = scanAt?.results ?? [];
   const featured = checks.find((c) => c.endpoint_id === sel) ?? checks.find((c) => c.endpoint_id === FEATURED) ?? checks[0];
-  const status = phase !== 'live' ? '' : complete ? 'Finished' : busy ? `Running stage ${stages.length + 1} of ${total}…` : playing ? `Next stage in a moment (${stages.length + 1} of ${total})` : `Paused after stage ${stages.length} of ${total}`;
+  const status = phase !== 'live'
+    ? (phase === 'error' ? 'Stopped — see error above' : '')
+    : busy
+      ? `Running stage ${stages.length + 1} of ${total}…`
+      : complete
+        ? `Complete — Stage ${total} of ${total}`
+        : `Stage ${stages.length} of ${total} complete — click Next Step to continue`;
 
   // ------------------------------------------------------------------ before the run
-  if (phase === 'idle' || phase === 'starting' || (phase === 'error' && stages.length === 0 && !runId)) {
+  if (phase === 'idle' || (phase === 'starting' && stages.length === 0) || (phase === 'error' && stages.length === 0 && !runId)) {
     return (
       <main id="main" className="demo demo-intro" tabIndex={-1}>
         <section className="intro-card">
           <p className="eyebrow">Interactive demo</p>
           <h1>Watch a real API leak a field, then watch FieldFence stop it.</h1>
-          <p className="lead">In about 20 seconds you will see a student API change by one line, the <Term k="agent">FieldFence agent</Term> catch it against a <Term k="policy">policy</Term>, a <Term k="gate">CI gate</Term> turn red, and the fix turn it green.</p>
+          <p className="lead">Step through 7 real stages at your own pace: see a student API change by one line, the <Term k="agent">FieldFence agent</Term> catch it against a <Term k="policy">policy</Term>, a <Term k="gate">CI gate</Term> turn red, and the fix turn it green.</p>
           {err && <p role="alert" className="state-error">{err}</p>}
           {disabled ? <p role="status" className="state-error">The public demo is turned off on this server.</p> : (
-            <button type="button" className="cta" onClick={() => void start()} disabled={phase === 'starting'}>{phase === 'starting' ? 'Creating your private demo environment…' : 'START INTERACTIVE DEMO'}</button>
+            <button type="button" className="cta" onClick={() => void start()} disabled={phase === 'starting'}>{phase === 'starting' ? 'Starting Stage 1 of 7…' : 'START INTERACTIVE DEMO'}</button>
           )}
-          <p className="small muted">No login. Your run is private and isolated; it is deleted when you leave.</p>
+          <p className="small muted">No login. Your run is private and isolated; each stage runs only when you click Next Step.</p>
         </section>
         <Disclosure manifest={manifest} />
         <p className="back"><Link to="/">← Back to overview</Link></p>
@@ -121,7 +177,7 @@ export function Demo() {
         </div>
       </header>
 
-      <StageRail stages={manifest?.stages ?? FALLBACK_STAGES} done={stages.length} current={nextIdx} focus={focus} failedIdx={failed} onFocus={(i) => { setFocus(i); setFollow(i === stages.length - 1); }} />
+      <StageRail stages={manifest?.stages ?? FALLBACK_STAGES} done={stages.length} current={nextIdx} focus={focus} failedIdx={failed} onFocus={(i) => { setFocus(i); }} />
 
       {err && <p role="alert" className="state-error">{err} {phase === 'error' && <button type="button" className="link-btn" onClick={() => void start()}>Replay</button>}</p>}
 
@@ -135,7 +191,7 @@ export function Demo() {
                 <div className="stage-meta"><span className="stage-n">Stage {stage.index + 1} of {total}</span><span className={`tag ${stage.simulated ? 'tag-sim' : 'tag-real'}`}>{stage.simulated ? 'contains a simulated step' : 'real execution'}</span></div>
                 <p className="narr">{narrate(stage, stages)}</p>
               </>
-            ) : <p className="narr">{phase === 'live' ? 'Your private environment is ready. The first stage starts automatically…' : 'Starting…'}</p>}
+            ) : <p className="narr">{busy ? 'Running Stage 1 of 7…' : 'Ready.'}</p>}
           </section>
           {stage && (stage.kind === 'change' ? <ChangeView s={stage} /> : checks.length > 0 ? <RequestViewer checks={checks} selected={featured?.endpoint_id ?? FEATURED} onSelect={setSel} /> : null)}
           {complete && stages.length === total && <Summary stages={stages} onReplay={() => void start()} />}
@@ -150,9 +206,9 @@ export function Demo() {
       <EventLog events={events} />
 
       <div className="controls" role="toolbar" aria-label="Demo controls">
-        <button type="button" onClick={() => setPlaying((p) => !p)} disabled={complete || phase !== 'live'} aria-pressed={!playing}>{playing ? '⏸ Pause' : '▶ Resume'}</button>
-        <button type="button" onClick={() => void advance()} disabled={playing || busy || complete || phase !== 'live'}>Step ▸</button>
-        <button type="button" onClick={() => void start()} disabled={busy}>↺ Replay</button>
+        <button type="button" onClick={() => setFocus((i) => Math.max(0, i - 1))} disabled={busy || focus <= 0}>◂ Back</button>
+        <button type="button" onClick={() => void advance()} disabled={busy || complete || phase !== 'live'}>{busy ? `Running stage ${stages.length + 1} of ${total}…` : 'Next Step ▸'}</button>
+        <button type="button" onClick={() => void reset()} disabled={busy}>↺ Reset</button>
         <span className="status" role="status">{status}</span>
         <Link className="ctl-link" to="/">Overview</Link>
       </div>

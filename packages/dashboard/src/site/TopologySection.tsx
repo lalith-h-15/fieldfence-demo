@@ -93,7 +93,7 @@ function Diagram({ topo, sel, onSel, zoom, animKey, scanning }: { topo: Topo; se
             <title>{`${NODE_META[m.from].short} → ${NODE_META[m.to].short}: ${m.label}. ${m.explain}`}</title>
             <path d={PATH[id]} fill="none" stroke={TONE_VAR[e.tone]} strokeWidth={hot ? 4 : e.active ? 3 : 1.6} strokeOpacity={e.active ? 1 : 0.45} markerEnd={`url(#ah-${e.tone})`} strokeDasharray={e.active ? undefined : '4 5'} />
             {(e.active || hot) && <text x={lp.x} y={lp.y} textAnchor="middle" className="edge-l" fill={TONE_VAR[e.tone]}>{m.label}</text>}
-            {e.active && !reducedMotion && [0, 0.45].map((d) => <circle key={`${animKey}-${d}`} className="pkt" r="5.5" fill={TONE_VAR[e.tone]}><animateMotion dur="1.5s" begin={`${d}s`} repeatCount="3" path={PATH[id]} /></circle>)}
+            {e.active && scanning && !reducedMotion && [0, 0.45].map((d) => <circle key={`${animKey}-${d}`} className="pkt" r="5.5" fill={TONE_VAR[e.tone]}><animateMotion dur="1.5s" begin={`${d}s`} repeatCount="3" path={PATH[id]} /></circle>)}
           </g>
         );
       })}

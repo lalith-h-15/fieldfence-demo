@@ -21,7 +21,7 @@ const ev = (seq: number, stage: string, actor: DemoEvent['actor'], level: DemoEv
 const E: DemoEvent[] = [ev(1, 'baseline', 'agent', 'info', 'agent sends'), ev(2, 'evaluate', 'policy', 'fail', 'forbidden field risk_flag'), ev(3, 'gate_fail', 'ci', 'fail', 'gate failed')];
 
 afterEach(cleanup);
-const shows = (focus: number) => render(<TopologySection stages={S.slice(0, focus + 1)} focus={focus} events={E.filter((e) => S.slice(0, focus + 1).some((s) => s.id === e.stage))} busy={false} />);
+const shows = (focus: number, busy = false) => render(<TopologySection stages={S.slice(0, focus + 1)} focus={focus} events={E.filter((e) => S.slice(0, focus + 1).some((s) => s.id === e.stage))} busy={busy} />);
 
 describe('topology UI (fixture input)', () => {
   it('has the LIVE SECURITY TOPOLOGY heading, the six real components and an honest disclaimer', () => {
@@ -36,9 +36,14 @@ describe('topology UI (fixture input)', () => {
     const r2 = shows(2); expect(document.querySelector('[data-edge="res"]')!.getAttribute('data-tone')).toBe('bad'); expect(document.querySelector('[data-node="policy"]')!.getAttribute('data-tone')).toBe('bad'); r2.unmount();
     shows(4); expect(document.querySelector('[data-node="ci"]')!.getAttribute('data-tone')).toBe('bad'); expect(document.querySelector('[data-edge="gate"]')!.getAttribute('data-active')).toBe('true');
   });
-  it('packets exist only on active edges (nothing animates at idle)', () => {
-    shows(1); const lit = [...document.querySelectorAll('.topo-svg [data-edge]')].filter((e) => e.querySelector('.pkt')).map((e) => e.getAttribute('data-edge'));
+  it('packets animate only on active edges while executing, and stop when finished', () => {
+    const { unmount } = shows(1, true);
+    const lit = [...document.querySelectorAll('.topo-svg [data-edge]')].filter((e) => e.querySelector('.pkt')).map((e) => e.getAttribute('data-edge'));
     expect(lit.sort()).toEqual(['req', 'res']);
+    unmount();
+    shows(1, false);
+    const afterDone = [...document.querySelectorAll('.topo-svg .pkt')];
+    expect(afterDone).toHaveLength(0);
   });
   it('selecting a node shows its responsibility, state, events and the finding with the BOPLA explanation', () => {
     shows(3);
