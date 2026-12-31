@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { executionId, executionKey, runId } from '../src/ids';
 import { validateConfigObject, ConfigError } from '../src/config';
 
@@ -69,3 +71,14 @@ test('config: unknown keys rejected (typos do not silently disable checks)', () 
   bad((c) => { c.extra = 1; }, /./);
 });
 test('ConfigError is exported for CLI exit-2 mapping', () => assert.ok(new ConfigError('x') instanceof Error));
+
+test('GitHub Action default run-label complies with CLI validation regex', () => {
+  const yml = readFileSync(resolve(__dirname, '../../../.github/actions/fieldfence/action.yml'), 'utf8');
+  const m = /run-label:\s*\{[^}]*default:\s*'([^']+)'/.exec(yml);
+  assert.ok(m, 'action.yml must declare a default run-label');
+  const rendered = m[1]!
+    .replaceAll('${{ github.run_number }}', '123456')
+    .replaceAll('${{ github.run_attempt }}', '3');
+  assert.doesNotMatch(rendered, /\$\{\{/, 'all GitHub expressions in default run-label should be known numeric fields');
+  assert.match(rendered, /^[A-Za-z0-9_.:-]{1,80}$/, `invalid default run-label: ${rendered}`);
+});
