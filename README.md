@@ -51,15 +51,15 @@ Full walkthrough: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) and [docs/PUBLIC_DEMO
 
 ```mermaid
 flowchart LR
-  ID["Identities<br/>(per-role tokens)"] -->|credentials| AG["FieldFence Agent<br/>(@fieldfence/agent)"]
-  AG -->|HTTP GET| API["Target API<br/>(under test)"]
-  API -->|JSON response| AG
-  AG -->|evaluate| ENG["Frozen Engine<br/>(Rev 2.3.5)"]
-  ENG -->|property decisions<br/>+ redacted evidence| AG
-  AG -->|POST RunSubmission<br/>(bearer token)| BE["Central Backend<br/>(@fieldfence/backend<br/>Express + node:sqlite)"]
-  BE -->|re-check frozen rules<br/>atomic ingest + SSE| DB[("SQLite")]
-  BE -->|REST + SSE| UI["Console (/console/)<br/>& Public Demo (/demo)"]
-  AG -.->|exit code 0 / 1 / 3| CI["CI Gate<br/>(GitHub Actions)"]
+  ID["Identities<br/>(per-role tokens)"] -->|"credentials"| AG["FieldFence Agent<br/>(@fieldfence/agent)"]
+  AG -->|"HTTP GET"| API["Target API<br/>(under test)"]
+  API -->|"JSON response"| AG
+  AG -->|"evaluate"| ENG["Frozen Engine<br/>(Rev 2.3.5)"]
+  ENG -->|"property decisions<br/>+ redacted evidence"| AG
+  AG -->|"POST RunSubmission<br/>(bearer token)"| BE["Central Backend<br/>(@fieldfence/backend<br/>Express + node:sqlite)"]
+  BE -->|"re-check frozen rules<br/>atomic ingest + SSE"| DB[("SQLite")]
+  BE -->|"REST + SSE"| UI["Console (/console/)<br/>& Public Demo (/demo)"]
+  AG -.->|"exit code 0 / 1 / 3"| CI["CI Gate<br/>(GitHub Actions)"]
 ```
 
 ## Security model
