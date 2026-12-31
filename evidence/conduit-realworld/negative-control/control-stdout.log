@@ -1,0 +1,18 @@
+  PASS                    alice      GET /api/user                        http=200  STATUS_MATCH/NOT_APPLICABLE
+! CONFIRMED_BOPLA         alice      GET /api/profiles/alice              http=200  STATUS_MATCH/NOT_APPLICABLE  BREACH: profile.followersCount
+! CONFIRMED_BOPLA         alice      GET /api/profiles/bob                http=200  STATUS_MATCH/NOT_APPLICABLE  BREACH: profile.followersCount
+! CONFIRMED_BOPLA         alice      GET /api/articles                    http=200  STATUS_MATCH/NOT_APPLICABLE  BREACH: articles[].author.followersCount
+  PASS                    alice      GET /api/articles/feed               http=200  STATUS_MATCH/NOT_APPLICABLE
+! CONFIRMED_BOPLA         alice      GET /api/articles/fieldfence-review-article http=200  STATUS_MATCH/NOT_APPLICABLE  BREACH: article.author.followersCount
+! CONFIRMED_BOPLA         alice      GET /api/articles/fieldfence-review-article/comments http=200  STATUS_MATCH/NOT_APPLICABLE  BREACH: comments[].author.followersCount
+  PASS                    alice      GET /api/tags                        http=200  STATUS_MATCH/NOT_APPLICABLE
+  PASS                    bob        GET /api/user                        http=200  STATUS_MATCH/NOT_APPLICABLE
+! CONFIRMED_BOPLA         bob        GET /api/profiles/alice              http=200  STATUS_MATCH/NOT_APPLICABLE  BREACH: profile.followersCount
+! CONFIRMED_BOPLA         bob        GET /api/profiles/bob                http=200  STATUS_MATCH/NOT_APPLICABLE  BREACH: profile.followersCount
+! CONFIRMED_BOPLA         bob        GET /api/articles                    http=200  STATUS_MATCH/NOT_APPLICABLE  BREACH: articles[].author.followersCount
+! CONFIRMED_BOPLA         bob        GET /api/articles/feed               http=200  STATUS_MATCH/NOT_APPLICABLE  BREACH: articles[].author.followersCount
+! CONFIRMED_BOPLA         bob        GET /api/articles/fieldfence-review-article http=200  STATUS_MATCH/NOT_APPLICABLE  BREACH: article.author.followersCount
+! CONFIRMED_BOPLA         bob        GET /api/articles/fieldfence-review-article/comments http=200  STATUS_MATCH/NOT_APPLICABLE  BREACH: comments[].author.followersCount
+  PASS                    bob        GET /api/tags                        http=200  STATUS_MATCH/NOT_APPLICABLE
+
+run run_54cf1ad79e9fef16 (label "conduit-control")  CONFIRMED_BOPLA=11  PASS=5

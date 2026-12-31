@@ -30,7 +30,7 @@ to its policy file and the frozen engine does the comparison.
 * No LLM is involved in any of this. The classification is the frozen engine's.
 
 ## Limits
-* The review key assumes the default `identity|path` policy key (the wire contract does not carry a custom `policy_key`). If you use custom keys, decisions for those fields are reported as unknown keys by the agent and ignored (`overridesUnknownKeys`).
+* Custom `policy_key` values are supported: the agent includes the key in a result only when it differs from the default `identity|path`, and the queue, the decision history and the exported overrides all use that real key. Endpoints that share one key share one queue row. (A path the policy syntax cannot express, for example a space in a key, is still refused with 422.)
 * A drift path that the policy syntax cannot express (e.g. a key containing a space) is refused with `422 UNSUPPORTED_PROPERTY`; edit the policy file for those.
 * An empty array has no children to judge; by the frozen container rule it can only surface as a *review notice*, never as a confirmed breach (see ACCURACY.md).
 * Reviews are applied only for live runs (`mode=run`); benchmark data never enters the queue.

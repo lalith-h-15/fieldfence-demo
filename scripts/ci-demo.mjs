@@ -3,6 +3,7 @@
 //   1. "main" branch  -> clean               -> expected exit 0 (green)
 //   2. "PR" that makes the API return a BLOCKED field (a reviewer blocked grade_explanation in the Review queue) -> expected exit 1 (red)
 // It is NOT a GitHub run and proves nothing about GitHub's runners; it shows the exact gate behaviour for a screen recording.
+// Then the loop is closed two ways: ③ the developer removes the field (green), ④ the reviewer instead decides Allow in the Review queue (green).
 // The developer's change is applied with dev-change.js and ALWAYS reverted.
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
@@ -50,8 +51,19 @@ try {
   devChange('add', 'grade_explanation'); await startTarget();
   c = gate('pr-42'); results.push(c);
   console.log(c === 1 ? `  ${C.r}✘ fieldfence — exit 1 — BLOCKED field grade_explanation is exposed to student s101. Merge blocked.${C.x}\n` : `  unexpected exit ${c}\n`);
+
+  console.log(`${C.b}③ fix path — the developer removes the field from the serializer${C.x}`);
+  devChange('reset'); await startTarget();
+  c = gate('pr-42-fixed'); results.push(c);
+  console.log(c === 0 ? `  ${C.g}✔ fieldfence — exit 0 — check passed, merge unblocked${C.x}\n` : `  ${C.r}✘ unexpected exit ${c}${C.x}\n`);
+
+  console.log(`${C.b}④ decision path — field is back, but the reviewer decides ALLOW in the Review queue (exported overrides updated)${C.x}`);
+  devChange('add', 'grade_explanation'); await startTarget();
+  writeFileSync(overrides, JSON.stringify({ revision: 1, generated_at: new Date().toISOString(), decision_count: 2, rules: { 's101|/api/students/101/marks': { allow: ['grade_explanation'], deny: [] } } }));
+  c = gate('pr-43-allowed'); results.push(c);
+  console.log(c === 0 ? `  ${C.g}✔ fieldfence — exit 0 — field explicitly allowed by a recorded decision${C.x}\n` : `  ${C.r}✘ unexpected exit ${c}${C.x}\n`);
 } finally { devChange('reset'); target?.kill('SIGTERM'); rmSync(dir, { recursive: true, force: true }); }
-const ok = results[0] === 0 && results[1] === 1;
-console.log(ok ? `${C.b}gate behaves as designed: green (0) → red (1)${C.x}` : `${C.r}gate did NOT behave as designed: ${JSON.stringify(results)}${C.x}`);
+const ok = results.length === 4 && results[0] === 0 && results[1] === 1 && results[2] === 0 && results[3] === 0;
+console.log(ok ? `${C.b}gate behaves as designed: green (0) → red (1) → fixed (0) → allowed (0)${C.x}` : `${C.r}gate did NOT behave as designed: ${JSON.stringify(results)}${C.x}`);
 console.log(`${C.d}Local simulation only — not executed on GitHub Actions.${C.x}`);
 process.exit(ok ? 0 : 1);

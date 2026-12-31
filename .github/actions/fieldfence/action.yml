@@ -6,7 +6,7 @@ inputs:
   config:            { description: 'Path to agent.config.json', required: true }
   policy-overrides:  { description: 'Path to the exported review decisions (fieldfence-policy-overrides.json from the Review queue). Optional.', required: false, default: '' }
   fail-on-drift:     { description: 'Also fail on UNREVIEWED new fields (strict mode). "true" or "false".', required: false, default: 'false' }
-  run-label:         { description: 'Label shown in reports', required: false, default: 'fieldfence-run' }
+  run-label:         { description: 'Label shown in reports', required: false, default: '${{ github.repository }}#${{ github.run_number }}' }
   fieldfence-path:   { description: 'Path of the FieldFence checkout / install (monorepo root)', required: false, default: '.' }
 outputs:
   exit-code: { description: 'Agent exit code: 0 clean, 1 finding, 2 usage/config, 3 operational, 4 submission', value: '${{ steps.run.outputs.exit_code }}' }

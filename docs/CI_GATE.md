@@ -21,4 +21,6 @@ repository secrets and reference them by env-var name only.
 change returns `grade_explanation` to a student, which a reviewer has blocked (→ exit 1, red). It takes about 2 seconds. The ✔/✘ lines are printed by the
 script from the agent's exit code; the `CONFIRMED_BOPLA ... BREACH: grade_explanation` line is the agent's own output.
 
-**Status:** A **push-triggered** GitHub Actions run passed on Run 3 ([`51520673367`](https://github.com/lalith-h-15/fieldfence-demo/actions/runs/51520673367), commit `56fbcf573ec8262b10b7fda0248456e1641b8e5e`, `2026-12-24`). Earlier push runs (#1 on `2789fe5` and #2 on `f1d464e`) failed. A **pull request (`pull_request`) run has not been verified** — no PR-triggered run exists in Actions history. No screen recording exists; `npm run ci:demo` is the thing to record (a 30-second clip is ~2 s of run time plus your narration) and a real PR run should be recorded on GitHub before presenting PR gating as verified.
+**Not verified:** the workflow has **not** been run on GitHub Actions (no GitHub runner here). The YAML parses, and the action's shell block was executed
+locally with the same environment variables the action sets, giving exit 0 on the clean API. No screen recording exists; `npm run ci:demo` is the thing to record
+(a 30-second clip is ~2 s of run time plus your narration) and the real PR run should be recorded on GitHub before presenting it as such.

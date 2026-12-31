@@ -32,20 +32,6 @@ describe('authentication boundary', () => {
     const login = m.calls.filter((c) => c.path === '/auth/login'); expect(login).toHaveLength(2);
   });
 
-  it('updates default username to demo reviewer when /demo/info resolves after /auth/me', async () => {
-    let resolveDemo!: (v: { body: unknown }) => void;
-    const demoPromise = new Promise<{ body: unknown }>((res) => { resolveDemo = res; });
-    installApi({
-      '/auth/me': unauth,
-      '/demo/info': () => demoPromise as unknown as { body: unknown },
-    });
-    renderApp();
-    const input = (await screen.findByLabelText('Username')) as HTMLInputElement;
-    expect(input.value).toBe('admin');
-    act(() => resolveDemo({ body: { enabled: true, reviewer_username: 'reviewer', reviewer_hint: null } }));
-    await waitFor(() => expect(input.value).toBe('reviewer'));
-  });
-
   it('sends the CSRF header on state-changing requests', async () => {
     const seen: Record<string, string>[] = [];
     installApi({ '/auth/me': unauth, '/auth/login': (_u, init) => { seen.push(init.headers as Record<string, string>); return { status: 401, body: { error: { code: 'X', message: 'x' } } }; } });
@@ -100,24 +86,10 @@ describe('overview', () => {
 
   it('topology draws nodes only for agents/targets that exist in the data', async () => {
     const t = { agent_id: 'ag_1', agent_name: 'laptop-agent', target_origin: 'http://10.0.0.5:4100', target_meta: null, run_id: 'r', received_at: new Date().toISOString(), mode: 'run', executions: 13, no_response: 13, health: 'UNREACHABLE' as const };
-    const m = installApi({ ...AUTH, '/overview': overview({ agents: { total: 1, online: 1, revoked: 0, items: [{ id: 'ag_1', name: 'laptop-agent', status: 'ONLINE' }] }, targets: [t] }) });
+    installApi({ ...AUTH, '/agents': { items: [{ id: 'ag_1', name: 'laptop-agent', created_at: '', created_by: 'admin', revoked_at: null, last_seen_at: new Date().toISOString(), last_run_at: null, runs: 1, status: 'ONLINE' }] }, '/overview': overview({ targets: [t] }) });
     renderApp(); await screen.findByRole('heading', { name: 'Overview' });
     expect(await screen.findByTestId('node-agent-laptop-agent')).toHaveTextContent('Online');
     expect(screen.getByTestId('node-target-http://10.0.0.5:4100')).toHaveTextContent('Unreachable');
-    expect(m.calls.some((c) => c.path === '/agents')).toBe(false);
-  });
-
-  it('reviewer overview renders topology without calling admin-only /agents endpoint', async () => {
-    const t = { agent_id: 'ag_demo', agent_name: 'demo-agent', target_origin: 'http://127.0.0.1:4100', target_meta: null, run_id: 'r1', received_at: new Date().toISOString(), mode: 'run', executions: 13, no_response: 0, health: 'REACHABLE' as const };
-    const m = installApi({
-      '/auth/me': { user: { username: 'reviewer', role: 'reviewer' } },
-      '/agents': () => ({ status: 403, body: { error: { code: 'FORBIDDEN', message: 'This action requires an administrator account.' } } }),
-      '/overview': overview({ agents: { total: 1, online: 0, revoked: 0, items: [{ id: 'ag_demo', name: 'demo-agent', status: 'OFFLINE' }] }, targets: [t] }),
-    });
-    renderApp(); await screen.findByRole('heading', { name: 'Overview' });
-    expect(await screen.findByTestId('node-agent-demo-agent')).toHaveTextContent('Offline');
-    expect(screen.getByTestId('node-target-http://127.0.0.1:4100')).toHaveTextContent('Reachable');
-    expect(m.calls.some((c) => c.path === '/agents')).toBe(false);
   });
 });
 
@@ -295,6 +267,11 @@ describe('review queue', () => {
     expect(screen.getByText(/--apply-reviews/)).toBeInTheDocument();
   });
 
+  it('adds a "sensitive-looking name" badge for credential-like fields and none for ordinary ones', async () => {
+    installApi({ ...AUTH, '/reviews': data([item({ property_path: 'deluxeToken', finding_id: 11 }), item({ property_path: 'grade_explanation', finding_id: 12 })]) }); renderApp('/review');
+    expect(await screen.findByText('sensitive-looking name: token')).toBeInTheDocument();
+    expect(screen.getAllByText(/sensitive-looking name/)).toHaveLength(1);
+  });
   it('Block requires a reason; submitting sends finding_id, decision and note (never a reviewer name) with the CSRF header', async () => {
     let posted: any = null; let headers: any = null;
     const m = installApi({ ...AUTH, '/reviews': (_u, init) => { if (init.method === 'POST') { posted = JSON.parse(String(init.body)); headers = init.headers; return { status: 201, body: { decision: {} } }; } return { body: data([item()]) }; } });

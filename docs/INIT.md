@@ -17,3 +17,9 @@ It calls every path as every role (GET only; the same hardened HTTP client as `r
 So `init` cannot know that a field *every* role receives is sensitive (Juice Shop's `lastLoginIp` is such a field: see trials/juice-shop). Read the draft, delete
 what should not be there, add `deny` rules, then commit it. No LLM and no field-name guessing is used.
 Remove the `_draft` block when you have reviewed the file.
+
+## Sensitive-looking names (flag only)
+
+After drafting, `init` checks the fields it drafted as **allowed** for credential- or identifier-looking words (`token`, `secret`, `password`, `ssn`, `otp`, `ip`, `api key`, …, matched as whole words, so `lastLoginIp` and `deluxeToken` match and `zip` does not). A match produces a warning and an entry under `_draft.sensitive_allowed`; the Review queue shows a "sensitive-looking name" badge on such fields.
+
+This **never changes a decision**: allow/deny still come only from what each role actually received. It exists for the case a diff cannot show, a secret that *every* role receives. A name list is a weak signal (it misses unusual names and flags harmless ones); treat it as a prompt to look.

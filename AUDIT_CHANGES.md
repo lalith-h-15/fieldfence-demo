@@ -10,4 +10,4 @@ The original ZIP is untouched (sha256 `ab252b9a…af57f`). `revised.diff` is the
 
 Behaviour change to be aware of (SEC-03): a distributed attacker using many IPs gets 5 guesses per IP per 15 min instead of 5 total per username;
 mitigated by the 12-character non-weak password rule and the per-IP cap of 30 attempts / 15 min. Not changed: SEC-05..SEC-12 (see recommendations).
-Verification of the revised package: see [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md) (historical Dec 2, 2026 baseline) and [REVISION_3_REPORT.md](REVISION_3_REPORT.md) (current Revision 3 baseline).
+Verification of the revised package: see TEST_VERIFICATION_REPORT.md section 4.

@@ -1,0 +1,2364 @@
+{
+  "schema_version": 1,
+  "run": {
+    "run_id": "run_54cf1ad79e9fef16",
+    "run_label": "conduit-control",
+    "started_at": "2026-12-31T09:57:50.447Z",
+    "finished_at": "2026-12-31T09:57:50.567Z",
+    "config_fingerprint": "e2ede86e1f4dfc5305ac33a473f7e6d31d3335dff668bc11ba5c78dd736f2ad2",
+    "policy_fingerprint": "bd062ea42984afcffd108f0708975df18901f9596a19d3b2427d45e1dc466744",
+    "engine_revision": "2.3.5",
+    "engine_fingerprint": "91f6528fee1dc631f5154e5b4e410d56537c95ed78db245973a0e4075039c15f",
+    "evidence_key_id": "7270cec2",
+    "mode": "run",
+    "target_origin": "http://127.0.0.1:3199"
+  },
+  "results": [
+    {
+      "execution_id": "ex_a00e855bc895ebeac393d779",
+      "execution_key": "ek_fd73e641f3e2f803",
+      "run_id": "run_54cf1ad79e9fef16",
+      "external_ref": null,
+      "endpoint_id": "alice-api-user",
+      "identity": "alice",
+      "method": "GET",
+      "path": "/api/user",
+      "expected_status": 200,
+      "started_at": "2026-12-31T09:57:50.447Z",
+      "duration_ms": 37,
+      "http": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body_bytes": 262,
+        "body_fingerprint": {
+          "algorithm": "HMAC-SHA256",
+          "key_id": "7270cec2",
+          "digest": "2d2be214f99fc6380bf206ee1bfd07908374e6ed42730b14d4f086d748a42bf0"
+        }
+      },
+      "status_result": "STATUS_MATCH",
+      "bola_result": "NOT_APPLICABLE",
+      "bopla": {
+        "outcome": "EVALUATED",
+        "breaches": [],
+        "drift": [],
+        "drift_state": "NO_DRIFT",
+        "observations": [
+          {
+            "property_path": "user.bio",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "user.email",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "user.image",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "user.password",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "user.token",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "user.username",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          }
+        ],
+        "containers": []
+      },
+      "evidence": [],
+      "operational_error": null,
+      "verdict": "PASS",
+      "exit_code": 0
+    },
+    {
+      "execution_id": "ex_a09a6c226b2b79e94900ab2a",
+      "execution_key": "ek_15dbab74303266e5",
+      "run_id": "run_54cf1ad79e9fef16",
+      "external_ref": null,
+      "endpoint_id": "alice-api-profiles-alice",
+      "identity": "alice",
+      "method": "GET",
+      "path": "/api/profiles/alice",
+      "expected_status": 200,
+      "started_at": "2026-12-31T09:57:50.495Z",
+      "duration_ms": 7,
+      "http": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body_bytes": 93,
+        "body_fingerprint": {
+          "algorithm": "HMAC-SHA256",
+          "key_id": "7270cec2",
+          "digest": "7adc9db5558668646b5ab7130b8fbb775b8e72ff62b0985aeb4f5934ad078d37"
+        }
+      },
+      "status_result": "STATUS_MATCH",
+      "bola_result": "NOT_APPLICABLE",
+      "bopla": {
+        "outcome": "EVALUATED",
+        "breaches": [
+          "profile.followersCount"
+        ],
+        "drift": [],
+        "drift_state": "NO_DRIFT",
+        "observations": [
+          {
+            "property_path": "profile.bio",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "profile.email",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "profile.followersCount",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "PRESENT",
+            "decision": "ALERT_BREACH",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "profile.following",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "profile.image",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "profile.password",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "profile.token",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "profile.username",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          }
+        ],
+        "containers": []
+      },
+      "evidence": [
+        {
+          "evidence_kind": "LEAF",
+          "property_path": "profile.followersCount",
+          "policy_state": "EXPLICITLY_DENIED",
+          "decision": "ALERT_BREACH",
+          "leaf_kinds": [
+            "VALUE"
+          ],
+          "occurrences": 1,
+          "value_types": [
+            "number"
+          ],
+          "max_value_length": 1,
+          "fingerprint": {
+            "algorithm": "HMAC-SHA256",
+            "key_id": "7270cec2",
+            "digest": "725ed88ec7f0ce953c6fc2d383ae5f3c0f93e8c98ae62d2e7c22aa7869d04825"
+          },
+          "preview": null
+        }
+      ],
+      "operational_error": null,
+      "verdict": "CONFIRMED_BOPLA",
+      "exit_code": 1
+    },
+    {
+      "execution_id": "ex_0158d8af0330089079e39b9f",
+      "execution_key": "ek_a0312314efcab732",
+      "run_id": "run_54cf1ad79e9fef16",
+      "external_ref": null,
+      "endpoint_id": "alice-api-profiles-bob",
+      "identity": "alice",
+      "method": "GET",
+      "path": "/api/profiles/bob",
+      "expected_status": 200,
+      "started_at": "2026-12-31T09:57:50.503Z",
+      "duration_ms": 5,
+      "http": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body_bytes": 91,
+        "body_fingerprint": {
+          "algorithm": "HMAC-SHA256",
+          "key_id": "7270cec2",
+          "digest": "42217a2d816cb2279b423751b220be1165a2e25687fd5cf420b5123c19d69653"
+        }
+      },
+      "status_result": "STATUS_MATCH",
+      "bola_result": "NOT_APPLICABLE",
+      "bopla": {
+        "outcome": "EVALUATED",
+        "breaches": [
+          "profile.followersCount"
+        ],
+        "drift": [],
+        "drift_state": "NO_DRIFT",
+        "observations": [
+          {
+            "property_path": "profile.bio",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "profile.email",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "profile.followersCount",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "PRESENT",
+            "decision": "ALERT_BREACH",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "profile.following",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "profile.image",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "profile.password",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "profile.token",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "profile.username",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          }
+        ],
+        "containers": []
+      },
+      "evidence": [
+        {
+          "evidence_kind": "LEAF",
+          "property_path": "profile.followersCount",
+          "policy_state": "EXPLICITLY_DENIED",
+          "decision": "ALERT_BREACH",
+          "leaf_kinds": [
+            "VALUE"
+          ],
+          "occurrences": 1,
+          "value_types": [
+            "number"
+          ],
+          "max_value_length": 1,
+          "fingerprint": {
+            "algorithm": "HMAC-SHA256",
+            "key_id": "7270cec2",
+            "digest": "3ba1689bf46e442b3244271227ba1e1581603f6a1903a22c3b0c412d7076f88f"
+          },
+          "preview": null
+        }
+      ],
+      "operational_error": null,
+      "verdict": "CONFIRMED_BOPLA",
+      "exit_code": 1
+    },
+    {
+      "execution_id": "ex_938b6f830ed1a5060029e5f9",
+      "execution_key": "ek_985baf322b81dbe8",
+      "run_id": "run_54cf1ad79e9fef16",
+      "external_ref": null,
+      "endpoint_id": "alice-api-articles",
+      "identity": "alice",
+      "method": "GET",
+      "path": "/api/articles",
+      "expected_status": 200,
+      "started_at": "2026-12-31T09:57:50.508Z",
+      "duration_ms": 8,
+      "http": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body_bytes": 373,
+        "body_fingerprint": {
+          "algorithm": "HMAC-SHA256",
+          "key_id": "7270cec2",
+          "digest": "e3cff8a3f48d6986c29d40189bfe76b602d31abea69c86989ade6796a47a6ff3"
+        }
+      },
+      "status_result": "STATUS_MATCH",
+      "bola_result": "NOT_APPLICABLE",
+      "bopla": {
+        "outcome": "EVALUATED",
+        "breaches": [
+          "articles[].author.followersCount"
+        ],
+        "drift": [],
+        "drift_state": "NO_DRIFT",
+        "observations": [
+          {
+            "property_path": "articles[].author.bio",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "articles[].author.email",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].author.followersCount",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "PRESENT",
+            "decision": "ALERT_BREACH",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].author.following",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].author.image",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "articles[].author.password",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].author.token",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].author.username",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].body",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].createdAt",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].description",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].favorited",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].favoritesCount",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].slug",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].tagList",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "PRIMITIVE_ARRAY"
+            ]
+          },
+          {
+            "property_path": "articles[].title",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].updatedAt",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articlesCount",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          }
+        ],
+        "containers": []
+      },
+      "evidence": [
+        {
+          "evidence_kind": "LEAF",
+          "property_path": "articles[].author.followersCount",
+          "policy_state": "EXPLICITLY_DENIED",
+          "decision": "ALERT_BREACH",
+          "leaf_kinds": [
+            "VALUE"
+          ],
+          "occurrences": 1,
+          "value_types": [
+            "number"
+          ],
+          "max_value_length": 1,
+          "fingerprint": {
+            "algorithm": "HMAC-SHA256",
+            "key_id": "7270cec2",
+            "digest": "725ed88ec7f0ce953c6fc2d383ae5f3c0f93e8c98ae62d2e7c22aa7869d04825"
+          },
+          "preview": null
+        }
+      ],
+      "operational_error": null,
+      "verdict": "CONFIRMED_BOPLA",
+      "exit_code": 1
+    },
+    {
+      "execution_id": "ex_f15bb51e2c8b642902dfe104",
+      "execution_key": "ek_56eb7b1e49aed32b",
+      "run_id": "run_54cf1ad79e9fef16",
+      "external_ref": null,
+      "endpoint_id": "alice-api-articles-feed",
+      "identity": "alice",
+      "method": "GET",
+      "path": "/api/articles/feed",
+      "expected_status": 200,
+      "started_at": "2026-12-31T09:57:50.516Z",
+      "duration_ms": 4,
+      "http": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body_bytes": 33,
+        "body_fingerprint": {
+          "algorithm": "HMAC-SHA256",
+          "key_id": "7270cec2",
+          "digest": "d9008be1bc510a7fc981e50416f8c6779c738901700fba66fbf1e1d6468b0a3f"
+        }
+      },
+      "status_result": "STATUS_MATCH",
+      "bola_result": "NOT_APPLICABLE",
+      "bopla": {
+        "outcome": "EVALUATED",
+        "breaches": [],
+        "drift": [],
+        "drift_state": "NO_DRIFT",
+        "observations": [
+          {
+            "property_path": "articles[].author.bio",
+            "policy_state": "ALLOWED",
+            "presence": "ABSENT",
+            "decision": "PASS_ALLOWED_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].author.email",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].author.followersCount",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].author.following",
+            "policy_state": "ALLOWED",
+            "presence": "ABSENT",
+            "decision": "PASS_ALLOWED_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].author.image",
+            "policy_state": "ALLOWED",
+            "presence": "ABSENT",
+            "decision": "PASS_ALLOWED_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].author.password",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].author.token",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].author.username",
+            "policy_state": "ALLOWED",
+            "presence": "ABSENT",
+            "decision": "PASS_ALLOWED_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].body",
+            "policy_state": "ALLOWED",
+            "presence": "ABSENT",
+            "decision": "PASS_ALLOWED_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].createdAt",
+            "policy_state": "ALLOWED",
+            "presence": "ABSENT",
+            "decision": "PASS_ALLOWED_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].description",
+            "policy_state": "ALLOWED",
+            "presence": "ABSENT",
+            "decision": "PASS_ALLOWED_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].favorited",
+            "policy_state": "ALLOWED",
+            "presence": "ABSENT",
+            "decision": "PASS_ALLOWED_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].favoritesCount",
+            "policy_state": "ALLOWED",
+            "presence": "ABSENT",
+            "decision": "PASS_ALLOWED_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].slug",
+            "policy_state": "ALLOWED",
+            "presence": "ABSENT",
+            "decision": "PASS_ALLOWED_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].tagList",
+            "policy_state": "ALLOWED",
+            "presence": "ABSENT",
+            "decision": "PASS_ALLOWED_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].title",
+            "policy_state": "ALLOWED",
+            "presence": "ABSENT",
+            "decision": "PASS_ALLOWED_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].updatedAt",
+            "policy_state": "ALLOWED",
+            "presence": "ABSENT",
+            "decision": "PASS_ALLOWED_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articlesCount",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          }
+        ],
+        "containers": [
+          {
+            "container_path": "articles[]",
+            "result": "EMPTY_ARRAY_CONTAINER"
+          }
+        ]
+      },
+      "evidence": [],
+      "operational_error": null,
+      "verdict": "PASS",
+      "exit_code": 0
+    },
+    {
+      "execution_id": "ex_cbda45878a85c3e7ad4c2717",
+      "execution_key": "ek_701def3b10f116c2",
+      "run_id": "run_54cf1ad79e9fef16",
+      "external_ref": null,
+      "endpoint_id": "alice-api-articles-fieldfence-review-article",
+      "identity": "alice",
+      "method": "GET",
+      "path": "/api/articles/fieldfence-review-article",
+      "expected_status": 200,
+      "started_at": "2026-12-31T09:57:50.520Z",
+      "duration_ms": 5,
+      "http": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body_bytes": 352,
+        "body_fingerprint": {
+          "algorithm": "HMAC-SHA256",
+          "key_id": "7270cec2",
+          "digest": "c30e9446c97c27dc94336a952840acc2cb5d89d5e82880ab251f9e7f24fac211"
+        }
+      },
+      "status_result": "STATUS_MATCH",
+      "bola_result": "NOT_APPLICABLE",
+      "bopla": {
+        "outcome": "EVALUATED",
+        "breaches": [
+          "article.author.followersCount"
+        ],
+        "drift": [],
+        "drift_state": "NO_DRIFT",
+        "observations": [
+          {
+            "property_path": "article.author.bio",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "article.author.email",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "article.author.followersCount",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "PRESENT",
+            "decision": "ALERT_BREACH",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.author.following",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.author.image",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "article.author.password",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "article.author.token",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "article.author.username",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.body",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.createdAt",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.description",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.favorited",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.favoritesCount",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.slug",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.tagList",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "PRIMITIVE_ARRAY"
+            ]
+          },
+          {
+            "property_path": "article.title",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.updatedAt",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          }
+        ],
+        "containers": []
+      },
+      "evidence": [
+        {
+          "evidence_kind": "LEAF",
+          "property_path": "article.author.followersCount",
+          "policy_state": "EXPLICITLY_DENIED",
+          "decision": "ALERT_BREACH",
+          "leaf_kinds": [
+            "VALUE"
+          ],
+          "occurrences": 1,
+          "value_types": [
+            "number"
+          ],
+          "max_value_length": 1,
+          "fingerprint": {
+            "algorithm": "HMAC-SHA256",
+            "key_id": "7270cec2",
+            "digest": "725ed88ec7f0ce953c6fc2d383ae5f3c0f93e8c98ae62d2e7c22aa7869d04825"
+          },
+          "preview": null
+        }
+      ],
+      "operational_error": null,
+      "verdict": "CONFIRMED_BOPLA",
+      "exit_code": 1
+    },
+    {
+      "execution_id": "ex_0c48b87bc9f3f765cbc9a92f",
+      "execution_key": "ek_70dd9b1bc5e68f24",
+      "run_id": "run_54cf1ad79e9fef16",
+      "external_ref": null,
+      "endpoint_id": "alice-api-articles-fieldfence-review-article-comments",
+      "identity": "alice",
+      "method": "GET",
+      "path": "/api/articles/fieldfence-review-article/comments",
+      "expected_status": 200,
+      "started_at": "2026-12-31T09:57:50.526Z",
+      "duration_ms": 6,
+      "http": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body_bytes": 204,
+        "body_fingerprint": {
+          "algorithm": "HMAC-SHA256",
+          "key_id": "7270cec2",
+          "digest": "91002e1bca885bd362ee13870be3abb4c7a0004f1755eaa98bf779b46e510be5"
+        }
+      },
+      "status_result": "STATUS_MATCH",
+      "bola_result": "NOT_APPLICABLE",
+      "bopla": {
+        "outcome": "EVALUATED",
+        "breaches": [
+          "comments[].author.followersCount"
+        ],
+        "drift": [],
+        "drift_state": "NO_DRIFT",
+        "observations": [
+          {
+            "property_path": "comments[].author.bio",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "comments[].author.email",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "comments[].author.followersCount",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "PRESENT",
+            "decision": "ALERT_BREACH",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "comments[].author.following",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "comments[].author.image",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "comments[].author.password",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "comments[].author.token",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "comments[].author.username",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "comments[].body",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "comments[].createdAt",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "comments[].id",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "comments[].updatedAt",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          }
+        ],
+        "containers": []
+      },
+      "evidence": [
+        {
+          "evidence_kind": "LEAF",
+          "property_path": "comments[].author.followersCount",
+          "policy_state": "EXPLICITLY_DENIED",
+          "decision": "ALERT_BREACH",
+          "leaf_kinds": [
+            "VALUE"
+          ],
+          "occurrences": 1,
+          "value_types": [
+            "number"
+          ],
+          "max_value_length": 1,
+          "fingerprint": {
+            "algorithm": "HMAC-SHA256",
+            "key_id": "7270cec2",
+            "digest": "3ba1689bf46e442b3244271227ba1e1581603f6a1903a22c3b0c412d7076f88f"
+          },
+          "preview": null
+        }
+      ],
+      "operational_error": null,
+      "verdict": "CONFIRMED_BOPLA",
+      "exit_code": 1
+    },
+    {
+      "execution_id": "ex_e103478f6f52801c99e83e5d",
+      "execution_key": "ek_50f4912e72865a0f",
+      "run_id": "run_54cf1ad79e9fef16",
+      "external_ref": null,
+      "endpoint_id": "alice-api-tags",
+      "identity": "alice",
+      "method": "GET",
+      "path": "/api/tags",
+      "expected_status": 200,
+      "started_at": "2026-12-31T09:57:50.532Z",
+      "duration_ms": 1,
+      "http": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body_bytes": 31,
+        "body_fingerprint": {
+          "algorithm": "HMAC-SHA256",
+          "key_id": "7270cec2",
+          "digest": "23762b33aecb302e9bb4da264b04ac4ad330415df5bbc835a16bc5db4a02c85f"
+        }
+      },
+      "status_result": "STATUS_MATCH",
+      "bola_result": "NOT_APPLICABLE",
+      "bopla": {
+        "outcome": "EVALUATED",
+        "breaches": [],
+        "drift": [],
+        "drift_state": "NO_DRIFT",
+        "observations": [
+          {
+            "property_path": "tags",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "PRIMITIVE_ARRAY"
+            ]
+          }
+        ],
+        "containers": []
+      },
+      "evidence": [],
+      "operational_error": null,
+      "verdict": "PASS",
+      "exit_code": 0
+    },
+    {
+      "execution_id": "ex_7b1cf2263521565d881d1fcd",
+      "execution_key": "ek_adb2afb00e8fad42",
+      "run_id": "run_54cf1ad79e9fef16",
+      "external_ref": null,
+      "endpoint_id": "bob-api-user",
+      "identity": "bob",
+      "method": "GET",
+      "path": "/api/user",
+      "expected_status": 200,
+      "started_at": "2026-12-31T09:57:50.533Z",
+      "duration_ms": 2,
+      "http": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body_bytes": 253,
+        "body_fingerprint": {
+          "algorithm": "HMAC-SHA256",
+          "key_id": "7270cec2",
+          "digest": "64cb8a2f882a1cf51237f1e2d00c378f869d55192e4d27fe879c4ff414244980"
+        }
+      },
+      "status_result": "STATUS_MATCH",
+      "bola_result": "NOT_APPLICABLE",
+      "bopla": {
+        "outcome": "EVALUATED",
+        "breaches": [],
+        "drift": [],
+        "drift_state": "NO_DRIFT",
+        "observations": [
+          {
+            "property_path": "user.bio",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "user.email",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "user.image",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "user.password",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "user.token",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "user.username",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          }
+        ],
+        "containers": []
+      },
+      "evidence": [],
+      "operational_error": null,
+      "verdict": "PASS",
+      "exit_code": 0
+    },
+    {
+      "execution_id": "ex_ec24bc29ebd35225623c6cab",
+      "execution_key": "ek_c966d549b440bc0b",
+      "run_id": "run_54cf1ad79e9fef16",
+      "external_ref": null,
+      "endpoint_id": "bob-api-profiles-alice",
+      "identity": "bob",
+      "method": "GET",
+      "path": "/api/profiles/alice",
+      "expected_status": 200,
+      "started_at": "2026-12-31T09:57:50.536Z",
+      "duration_ms": 5,
+      "http": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body_bytes": 92,
+        "body_fingerprint": {
+          "algorithm": "HMAC-SHA256",
+          "key_id": "7270cec2",
+          "digest": "07439ad7e505b6e1e30bce0ad8841f3ec002f91bbae0f88b5697961bbf603a36"
+        }
+      },
+      "status_result": "STATUS_MATCH",
+      "bola_result": "NOT_APPLICABLE",
+      "bopla": {
+        "outcome": "EVALUATED",
+        "breaches": [
+          "profile.followersCount"
+        ],
+        "drift": [],
+        "drift_state": "NO_DRIFT",
+        "observations": [
+          {
+            "property_path": "profile.bio",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "profile.email",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "profile.followersCount",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "PRESENT",
+            "decision": "ALERT_BREACH",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "profile.following",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "profile.image",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "profile.password",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "profile.token",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "profile.username",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          }
+        ],
+        "containers": []
+      },
+      "evidence": [
+        {
+          "evidence_kind": "LEAF",
+          "property_path": "profile.followersCount",
+          "policy_state": "EXPLICITLY_DENIED",
+          "decision": "ALERT_BREACH",
+          "leaf_kinds": [
+            "VALUE"
+          ],
+          "occurrences": 1,
+          "value_types": [
+            "number"
+          ],
+          "max_value_length": 1,
+          "fingerprint": {
+            "algorithm": "HMAC-SHA256",
+            "key_id": "7270cec2",
+            "digest": "725ed88ec7f0ce953c6fc2d383ae5f3c0f93e8c98ae62d2e7c22aa7869d04825"
+          },
+          "preview": null
+        }
+      ],
+      "operational_error": null,
+      "verdict": "CONFIRMED_BOPLA",
+      "exit_code": 1
+    },
+    {
+      "execution_id": "ex_faf69e91647e00e49e3851fe",
+      "execution_key": "ek_eb2f0296434f4d6e",
+      "run_id": "run_54cf1ad79e9fef16",
+      "external_ref": null,
+      "endpoint_id": "bob-api-profiles-bob",
+      "identity": "bob",
+      "method": "GET",
+      "path": "/api/profiles/bob",
+      "expected_status": 200,
+      "started_at": "2026-12-31T09:57:50.541Z",
+      "duration_ms": 3,
+      "http": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body_bytes": 91,
+        "body_fingerprint": {
+          "algorithm": "HMAC-SHA256",
+          "key_id": "7270cec2",
+          "digest": "42217a2d816cb2279b423751b220be1165a2e25687fd5cf420b5123c19d69653"
+        }
+      },
+      "status_result": "STATUS_MATCH",
+      "bola_result": "NOT_APPLICABLE",
+      "bopla": {
+        "outcome": "EVALUATED",
+        "breaches": [
+          "profile.followersCount"
+        ],
+        "drift": [],
+        "drift_state": "NO_DRIFT",
+        "observations": [
+          {
+            "property_path": "profile.bio",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "profile.email",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "profile.followersCount",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "PRESENT",
+            "decision": "ALERT_BREACH",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "profile.following",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "profile.image",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "profile.password",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "profile.token",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "profile.username",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          }
+        ],
+        "containers": []
+      },
+      "evidence": [
+        {
+          "evidence_kind": "LEAF",
+          "property_path": "profile.followersCount",
+          "policy_state": "EXPLICITLY_DENIED",
+          "decision": "ALERT_BREACH",
+          "leaf_kinds": [
+            "VALUE"
+          ],
+          "occurrences": 1,
+          "value_types": [
+            "number"
+          ],
+          "max_value_length": 1,
+          "fingerprint": {
+            "algorithm": "HMAC-SHA256",
+            "key_id": "7270cec2",
+            "digest": "3ba1689bf46e442b3244271227ba1e1581603f6a1903a22c3b0c412d7076f88f"
+          },
+          "preview": null
+        }
+      ],
+      "operational_error": null,
+      "verdict": "CONFIRMED_BOPLA",
+      "exit_code": 1
+    },
+    {
+      "execution_id": "ex_cce51bae8e3eea634a99a0b6",
+      "execution_key": "ek_2ed1563e40963acb",
+      "run_id": "run_54cf1ad79e9fef16",
+      "external_ref": null,
+      "endpoint_id": "bob-api-articles",
+      "identity": "bob",
+      "method": "GET",
+      "path": "/api/articles",
+      "expected_status": 200,
+      "started_at": "2026-12-31T09:57:50.544Z",
+      "duration_ms": 7,
+      "http": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body_bytes": 372,
+        "body_fingerprint": {
+          "algorithm": "HMAC-SHA256",
+          "key_id": "7270cec2",
+          "digest": "59407ef18411062502f67e5f231c5046012830af38c6eeb7763da45e64ec5369"
+        }
+      },
+      "status_result": "STATUS_MATCH",
+      "bola_result": "NOT_APPLICABLE",
+      "bopla": {
+        "outcome": "EVALUATED",
+        "breaches": [
+          "articles[].author.followersCount"
+        ],
+        "drift": [],
+        "drift_state": "NO_DRIFT",
+        "observations": [
+          {
+            "property_path": "articles[].author.bio",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "articles[].author.email",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].author.followersCount",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "PRESENT",
+            "decision": "ALERT_BREACH",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].author.following",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].author.image",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "articles[].author.password",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].author.token",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].author.username",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].body",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].createdAt",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].description",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].favorited",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].favoritesCount",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].slug",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].tagList",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "PRIMITIVE_ARRAY"
+            ]
+          },
+          {
+            "property_path": "articles[].title",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].updatedAt",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articlesCount",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          }
+        ],
+        "containers": []
+      },
+      "evidence": [
+        {
+          "evidence_kind": "LEAF",
+          "property_path": "articles[].author.followersCount",
+          "policy_state": "EXPLICITLY_DENIED",
+          "decision": "ALERT_BREACH",
+          "leaf_kinds": [
+            "VALUE"
+          ],
+          "occurrences": 1,
+          "value_types": [
+            "number"
+          ],
+          "max_value_length": 1,
+          "fingerprint": {
+            "algorithm": "HMAC-SHA256",
+            "key_id": "7270cec2",
+            "digest": "725ed88ec7f0ce953c6fc2d383ae5f3c0f93e8c98ae62d2e7c22aa7869d04825"
+          },
+          "preview": null
+        }
+      ],
+      "operational_error": null,
+      "verdict": "CONFIRMED_BOPLA",
+      "exit_code": 1
+    },
+    {
+      "execution_id": "ex_5612f88afdccf3d87e77db3e",
+      "execution_key": "ek_baf90bb29aecdd8d",
+      "run_id": "run_54cf1ad79e9fef16",
+      "external_ref": null,
+      "endpoint_id": "bob-api-articles-feed",
+      "identity": "bob",
+      "method": "GET",
+      "path": "/api/articles/feed",
+      "expected_status": 200,
+      "started_at": "2026-12-31T09:57:50.551Z",
+      "duration_ms": 7,
+      "http": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body_bytes": 372,
+        "body_fingerprint": {
+          "algorithm": "HMAC-SHA256",
+          "key_id": "7270cec2",
+          "digest": "59407ef18411062502f67e5f231c5046012830af38c6eeb7763da45e64ec5369"
+        }
+      },
+      "status_result": "STATUS_MATCH",
+      "bola_result": "NOT_APPLICABLE",
+      "bopla": {
+        "outcome": "EVALUATED",
+        "breaches": [
+          "articles[].author.followersCount"
+        ],
+        "drift": [],
+        "drift_state": "NO_DRIFT",
+        "observations": [
+          {
+            "property_path": "articles[].author.bio",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "articles[].author.email",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].author.followersCount",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "PRESENT",
+            "decision": "ALERT_BREACH",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].author.following",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].author.image",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "articles[].author.password",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].author.token",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "articles[].author.username",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].body",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].createdAt",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].description",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].favorited",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].favoritesCount",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].slug",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].tagList",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "PRIMITIVE_ARRAY"
+            ]
+          },
+          {
+            "property_path": "articles[].title",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articles[].updatedAt",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "articlesCount",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          }
+        ],
+        "containers": []
+      },
+      "evidence": [
+        {
+          "evidence_kind": "LEAF",
+          "property_path": "articles[].author.followersCount",
+          "policy_state": "EXPLICITLY_DENIED",
+          "decision": "ALERT_BREACH",
+          "leaf_kinds": [
+            "VALUE"
+          ],
+          "occurrences": 1,
+          "value_types": [
+            "number"
+          ],
+          "max_value_length": 1,
+          "fingerprint": {
+            "algorithm": "HMAC-SHA256",
+            "key_id": "7270cec2",
+            "digest": "725ed88ec7f0ce953c6fc2d383ae5f3c0f93e8c98ae62d2e7c22aa7869d04825"
+          },
+          "preview": null
+        }
+      ],
+      "operational_error": null,
+      "verdict": "CONFIRMED_BOPLA",
+      "exit_code": 1
+    },
+    {
+      "execution_id": "ex_cbc3864fd6e2fd8f31ae485c",
+      "execution_key": "ek_19ac9f7708d65ec8",
+      "run_id": "run_54cf1ad79e9fef16",
+      "external_ref": null,
+      "endpoint_id": "bob-api-articles-fieldfence-review-article",
+      "identity": "bob",
+      "method": "GET",
+      "path": "/api/articles/fieldfence-review-article",
+      "expected_status": 200,
+      "started_at": "2026-12-31T09:57:50.558Z",
+      "duration_ms": 5,
+      "http": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body_bytes": 351,
+        "body_fingerprint": {
+          "algorithm": "HMAC-SHA256",
+          "key_id": "7270cec2",
+          "digest": "44280bdba1e19ed6cfe9614f5de3b73d40bcfd5ec08b139d40489f1550e17a9d"
+        }
+      },
+      "status_result": "STATUS_MATCH",
+      "bola_result": "NOT_APPLICABLE",
+      "bopla": {
+        "outcome": "EVALUATED",
+        "breaches": [
+          "article.author.followersCount"
+        ],
+        "drift": [],
+        "drift_state": "NO_DRIFT",
+        "observations": [
+          {
+            "property_path": "article.author.bio",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "article.author.email",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "article.author.followersCount",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "PRESENT",
+            "decision": "ALERT_BREACH",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.author.following",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.author.image",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "article.author.password",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "article.author.token",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "article.author.username",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.body",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.createdAt",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.description",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.favorited",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.favoritesCount",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.slug",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.tagList",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "PRIMITIVE_ARRAY"
+            ]
+          },
+          {
+            "property_path": "article.title",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "article.updatedAt",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          }
+        ],
+        "containers": []
+      },
+      "evidence": [
+        {
+          "evidence_kind": "LEAF",
+          "property_path": "article.author.followersCount",
+          "policy_state": "EXPLICITLY_DENIED",
+          "decision": "ALERT_BREACH",
+          "leaf_kinds": [
+            "VALUE"
+          ],
+          "occurrences": 1,
+          "value_types": [
+            "number"
+          ],
+          "max_value_length": 1,
+          "fingerprint": {
+            "algorithm": "HMAC-SHA256",
+            "key_id": "7270cec2",
+            "digest": "725ed88ec7f0ce953c6fc2d383ae5f3c0f93e8c98ae62d2e7c22aa7869d04825"
+          },
+          "preview": null
+        }
+      ],
+      "operational_error": null,
+      "verdict": "CONFIRMED_BOPLA",
+      "exit_code": 1
+    },
+    {
+      "execution_id": "ex_3b3f519447217942a8469448",
+      "execution_key": "ek_b7777095e1b1527a",
+      "run_id": "run_54cf1ad79e9fef16",
+      "external_ref": null,
+      "endpoint_id": "bob-api-articles-fieldfence-review-article-comments",
+      "identity": "bob",
+      "method": "GET",
+      "path": "/api/articles/fieldfence-review-article/comments",
+      "expected_status": 200,
+      "started_at": "2026-12-31T09:57:50.563Z",
+      "duration_ms": 3,
+      "http": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body_bytes": 204,
+        "body_fingerprint": {
+          "algorithm": "HMAC-SHA256",
+          "key_id": "7270cec2",
+          "digest": "91002e1bca885bd362ee13870be3abb4c7a0004f1755eaa98bf779b46e510be5"
+        }
+      },
+      "status_result": "STATUS_MATCH",
+      "bola_result": "NOT_APPLICABLE",
+      "bopla": {
+        "outcome": "EVALUATED",
+        "breaches": [
+          "comments[].author.followersCount"
+        ],
+        "drift": [],
+        "drift_state": "NO_DRIFT",
+        "observations": [
+          {
+            "property_path": "comments[].author.bio",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "comments[].author.email",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "comments[].author.followersCount",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "PRESENT",
+            "decision": "ALERT_BREACH",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "comments[].author.following",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "comments[].author.image",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "NULL"
+            ]
+          },
+          {
+            "property_path": "comments[].author.password",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "comments[].author.token",
+            "policy_state": "EXPLICITLY_DENIED",
+            "presence": "ABSENT",
+            "decision": "PASS_ABSENT",
+            "leaf_kinds": []
+          },
+          {
+            "property_path": "comments[].author.username",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "comments[].body",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "comments[].createdAt",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "comments[].id",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          },
+          {
+            "property_path": "comments[].updatedAt",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "VALUE"
+            ]
+          }
+        ],
+        "containers": []
+      },
+      "evidence": [
+        {
+          "evidence_kind": "LEAF",
+          "property_path": "comments[].author.followersCount",
+          "policy_state": "EXPLICITLY_DENIED",
+          "decision": "ALERT_BREACH",
+          "leaf_kinds": [
+            "VALUE"
+          ],
+          "occurrences": 1,
+          "value_types": [
+            "number"
+          ],
+          "max_value_length": 1,
+          "fingerprint": {
+            "algorithm": "HMAC-SHA256",
+            "key_id": "7270cec2",
+            "digest": "3ba1689bf46e442b3244271227ba1e1581603f6a1903a22c3b0c412d7076f88f"
+          },
+          "preview": null
+        }
+      ],
+      "operational_error": null,
+      "verdict": "CONFIRMED_BOPLA",
+      "exit_code": 1
+    },
+    {
+      "execution_id": "ex_edc20be3d5d119f7f3178988",
+      "execution_key": "ek_f92ecf20e37b5a68",
+      "run_id": "run_54cf1ad79e9fef16",
+      "external_ref": null,
+      "endpoint_id": "bob-api-tags",
+      "identity": "bob",
+      "method": "GET",
+      "path": "/api/tags",
+      "expected_status": 200,
+      "started_at": "2026-12-31T09:57:50.566Z",
+      "duration_ms": 1,
+      "http": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body_bytes": 31,
+        "body_fingerprint": {
+          "algorithm": "HMAC-SHA256",
+          "key_id": "7270cec2",
+          "digest": "23762b33aecb302e9bb4da264b04ac4ad330415df5bbc835a16bc5db4a02c85f"
+        }
+      },
+      "status_result": "STATUS_MATCH",
+      "bola_result": "NOT_APPLICABLE",
+      "bopla": {
+        "outcome": "EVALUATED",
+        "breaches": [],
+        "drift": [],
+        "drift_state": "NO_DRIFT",
+        "observations": [
+          {
+            "property_path": "tags",
+            "policy_state": "ALLOWED",
+            "presence": "PRESENT",
+            "decision": "PASS_ALLOWED",
+            "leaf_kinds": [
+              "PRIMITIVE_ARRAY"
+            ]
+          }
+        ],
+        "containers": []
+      },
+      "evidence": [],
+      "operational_error": null,
+      "verdict": "PASS",
+      "exit_code": 0
+    }
+  ]
+}

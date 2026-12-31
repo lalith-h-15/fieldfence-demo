@@ -1,6 +1,4 @@
-# FieldFence - Final Verification Report (Historical Baseline)
-
-> **Historical snapshot:** This report records the December 2, 2026 verification baseline (**281** automated tests). It is preserved as historical evidence and is superseded by [REVISION_3_REPORT.md](REVISION_3_REPORT.md) for current test counts.
+# FieldFence - Final Verification Report
 
 Generated 2026-12-02 (UTC). Host: Linux sandbox, Node.js 22.x, npm. Single machine only.
 

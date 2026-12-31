@@ -1,26 +1,13 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, ApiError } from '../api';
 import { useApi } from '../useApi';
 import { useLive } from '../live';
 import { Badge, Card, Empty, ErrorBlock, Loading, Stat, ago, fmtTime, labelOf } from '../ui';
 import { Topology } from '../Topology';
 import type { Overview as O } from '../types';
 
-export function Overview({ demo = false }: { demo?: boolean }) {
+export function Overview() {
   const { mode } = useLive();
   const { data, error, loading, reload, refreshing } = useApi<O>(`/overview?mode=${mode}`);
-  const [demoBusy, setDemoBusy] = useState<'scan' | 'reset' | null>(null);
-  const [demoMsg, setDemoMsg] = useState<string | null>(null);
-  async function trigger(action: 'scan' | 'reset') {
-    setDemoBusy(action); setDemoMsg(null);
-    try {
-      const r = await api<{ run_id: string; exit_code: number }>(`/demo/${action}`, { method: 'POST', body: {} });
-      setDemoMsg(`${action === 'scan' ? 'Fixed scan complete' : 'Demo reset complete'} (${r.run_id}, exit ${r.exit_code}).`);
-      reload();
-    } catch (e) { setDemoMsg(e instanceof ApiError ? e.message : 'Demo action failed.'); }
-    finally { setDemoBusy(null); }
-  }
   if (loading) return <Loading what="overview" />;
   if (error && !data) return <ErrorBlock error={error} onRetry={reload} />;
   if (!data) return null;
@@ -28,20 +15,7 @@ export function Overview({ demo = false }: { demo?: boolean }) {
   const empty = data.totals.executions === 0;
   return (
     <div className="page" aria-busy={refreshing}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-        <h1>Overview</h1>
-        {demo && (
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            <button type="button" disabled={demoBusy !== null} onClick={() => trigger('scan')}>
-              {demoBusy === 'scan' ? 'Scanning…' : 'Run fixed scan'}
-            </button>
-            <button type="button" disabled={demoBusy !== null} onClick={() => trigger('reset')}>
-              {demoBusy === 'reset' ? 'Resetting…' : 'Reset demo'}
-            </button>
-          </div>
-        )}
-      </div>
-      {demoMsg && <p role="status" className="muted" style={{ marginTop: 0 }}>{demoMsg}</p>}
+      <h1>Overview</h1>
       {error && <ErrorBlock error={error} onRetry={reload} />}
       {empty && <Empty title="No runs yet">Start an agent and submit a run (<code>fieldfence-agent run --config … --submit</code>). Results appear here live.</Empty>}
       <div className="stats" role="group" aria-label="Key numbers">
@@ -73,7 +47,7 @@ export function Overview({ demo = false }: { demo?: boolean }) {
         </Card>
       </div>
 
-      <Card title="Topology" actions={<span className="muted">agents → target APIs (real state only)</span>}><Topology targets={data.targets} agents={data.agents.items} /></Card>
+      <Card title="Topology" actions={<span className="muted">agents → target APIs (real state only)</span>}><Topology targets={data.targets} /></Card>
 
       <Card title="Recent runs">
         {data.recent_runs.length === 0 ? <Empty title="No runs" /> : (

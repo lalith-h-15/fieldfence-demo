@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api, ApiError } from '../api';
 import { useApi } from '../useApi';
+import { sensitiveReason } from '@fieldfence/contract/src/sensitive';
 import { Badge, Card, Empty, ErrorBlock, Loading, Stat, ago, fmtTime } from '../ui';
 import type { ReviewData, ReviewItem, ReviewStatus } from '../types';
 
@@ -55,7 +56,7 @@ export function Review() {
               <thead><tr><th scope="col">Field</th><th scope="col">Seen on</th><th scope="col">First seen</th><th scope="col">Runs</th><th scope="col">Status</th><th scope="col">Decision</th></tr></thead>
               <tbody>{d.data.items.map((i) => (
                 <tr key={i.finding_id}>
-                  <td><code>{i.property_path}</code></td>
+                  <td><code>{i.property_path}</code>{sensitiveReason(i.property_path) && <div><Badge tone="warn">sensitive-looking name: {sensitiveReason(i.property_path)}</Badge></div>}</td>
                   <td>{i.identity} <span className="muted">GET {i.path}</span></td>
                   <td title={fmtTime(i.first_seen)}>{ago(i.first_seen)}</td><td className="num">{i.occurrences}</td>
                   <td><Badge tone={TONE[i.status]}>{TEXT[i.status]}</Badge>{i.decision && <div className="muted">by {i.decision.reviewer}</div>}</td>

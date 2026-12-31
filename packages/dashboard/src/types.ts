@@ -21,14 +21,13 @@ export interface Run {
   run_id: string; agent_id: string; agent_name: string; run_label: string; mode: string; started_at: string; finished_at: string; received_at: string;
   target_origin: string | null; execution_count: number; finding_count: number; passed: number; operational_errors: number; security_findings: number; drift_findings: number;
 }
-export interface AgentSummary { id: string; name: string; status: 'ONLINE' | 'OFFLINE' | 'REVOKED' }
-export interface Agent extends AgentSummary { created_at: string; created_by: string; revoked_at: string | null; last_seen_at: string | null; last_run_at: string | null; runs: number }
+export interface Agent { id: string; name: string; created_at: string; created_by: string; revoked_at: string | null; last_seen_at: string | null; last_run_at: string | null; runs: number; status: 'ONLINE' | 'OFFLINE' | 'REVOKED' }
 export interface Target { agent_id: string; agent_name: string; target_origin: string; target_meta: { serializer: string; added_fields: string[] } | null; run_id: string; received_at: string; mode: string; executions: number; no_response: number; health: 'REACHABLE' | 'DEGRADED' | 'UNREACHABLE' }
 export interface Overview {
   totals: { executions: number; passed: number; operational_errors: number; failed_checks: number; not_evaluated: number };
   verdicts: Record<string, number>;
   findings: { confirmed_security_active: number; confirmed_security_all_time: number; unreviewed_drift_active: number; unreviewed_drift_all_time: number; by_class_active: Record<string, number> };
-  agents: { total: number; online: number; revoked: number; items?: AgentSummary[] };
+  agents: { total: number; online: number; revoked: number };
   recent_runs: Run[]; latest_run: Run | null; targets: Target[]; event_seq: number;
 }
 export interface SystemInfo {

@@ -93,6 +93,7 @@ async function runInit(v: Parsed): Promise<number> {
   const rules = Object.keys(res.policy.rules).length;
   process.stdout.write(`DRAFT written: ${cfgFile}, ${polFile}  (${rules} role/endpoint rules, ${(res.config.endpoints as unknown[]).length} endpoints)\n`);
   for (const [k, ps] of Object.entries(res.policy._draft.needs_review)) process.stdout.write(`  needs review  ${k}: ${ps.join(', ')}\n`);
+  for (const [k, fs] of Object.entries(res.policy._draft.sensitive_allowed)) process.stdout.write(`  sensitive-looking name, drafted ALLOWED  ${k}: ${fs.map((f) => `${f.path} (${f.word})`).join(', ')}\n`);
   for (const w of res.warnings) process.stdout.write(`  WARNING  ${w}\n`);
   process.stdout.write('This is a draft: observation is not authorization. Review it, commit it, then run: fieldfence-agent run --config ' + cfgFile + '\n');
   return 0;

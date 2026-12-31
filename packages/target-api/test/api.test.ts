@@ -55,7 +55,7 @@ test('DEMO mode authorization is correct: BOLA and BFLA attempts are denied (403
 test('responses are real JSON over HTTP with a JSON content-type', async () => {
   const g = await get(v1, '/api/students/101', 's101');
   assert.match(g.headers['content-type']!, /^application\/json/);
-  assert.deepEqual(g.body, { id: 101, name: 'Student 101', email: 'student101@demo.local', profile: { display_name: 'S101' } });
+  assert.deepEqual(g.body, { id: 101, name: 'Asha Menon', email: 'asha@campus.test', profile: { display_name: 'Asha M.' } });
 });
 
 test('CLEAN v1: student response has NO breach and NO drift (reproducible, byte-stable)', async () => {

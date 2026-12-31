@@ -10,9 +10,20 @@ const { spawnSync } = require('node:child_process');
 
 const pkg = path.join(__dirname, '..');
 const U = ['../contract/test/verdict.test.ts', 'test/ids-config.test.ts', 'test/classify.test.ts', 'test/failure-modes.test.ts', 'test/evidence.test.ts', 'test/submit.test.ts'];
-const E = ['test/e2e-cli.test.ts'], R = ['test/review-init.test.ts'];
+const E = ['test/e2e-cli.test.ts'], R = ['test/review-init.test.ts'], F = ['test/fuzz.test.ts'];
 
 const MUTANTS = [
+  // ---- hostile-response guards (fuzz) + custom policy key + flag-only sensitive names
+  ['fuzz: engine exceptions (stack overflow) not contained', 'src/run.ts', "try { ev = evaluateResponse({ response, rolePolicy: policy, universe }); } catch { ev = null; }", "ev = evaluateResponse({ response, rolePolicy: policy, universe });", F],
+  ['fuzz: unrepresentable property names not failed closed', 'src/run.ts', "} else if (unrepresentablePath(ev)) {", "} else if (false) {", F],
+  ['fuzz: empty property name accepted', 'src/run.ts', "const bad = (p: string) => p.length < 1 || p.length > MAX_PATH;", "const bad = (p: string) => p.length > MAX_PATH;", F],
+  ['fuzz: over-long property name accepted', 'src/run.ts', "const bad = (p: string) => p.length < 1 || p.length > MAX_PATH;", "const bad = (p: string) => p.length < 1;", F],
+  ['fuzz: observation-count cap removed', 'src/run.ts', "if (ev.decisions.length > MAX_OBSERVATIONS || ev.containers.length > MAX_CONTAINERS) return true;", "", F],
+  ['fuzz: evidence-count cap removed', 'src/run.ts', "if (!evidenceOk || evidence.length > MAX_EVIDENCE) {", "if (!evidenceOk) {", F],
+  ['fuzz: container-count cap removed', 'src/run.ts', "|| ev.containers.length > MAX_CONTAINERS) return true;", ") return true;", F, 'an input with >5000 containers but <=5000 evidence needs a policy denying thousands of distinct paths; in practice the evidence cap fires first'],
+  ['custom key: policy_key sent even for the default key', 'src/run.ts', "...(policyKey !== null && policyKey !== `${ep.identity}|${ep.path}` ? { policy_key: policyKey } : {})", "...(policyKey !== null ? { policy_key: policyKey } : {})", R],
+  ['custom key: policy_key never sent', 'src/run.ts', "...(policyKey !== null && policyKey !== `${ep.identity}|${ep.path}` ? { policy_key: policyKey } : {})", "", R],
+  ['init: sensitive-name warning dropped', 'src/init.ts', "if (flagged.length) sensitive[k] = flagged;", "", R],
   // ---- review decisions applied to the policy / init drafting
   ['review: ALLOW does not lift an existing deny', 'src/policy.ts', "allow.add(p); deny.delete(p);", "allow.add(p);", R],
   ['review: BLOCK does not remove the allow', 'src/policy.ts', "deny.add(p); allow.delete(p);", "deny.add(p);", R],
@@ -59,8 +70,8 @@ process.on('SIGINT', () => { restoreAll(); process.exit(130); });
 process.on('exit', restoreAll);
 
 function runTests(files) {
-  const r = spawnSync('npx', ['tsx', '--test', '--test-concurrency=1', ...files], { cwd: pkg, encoding: 'utf-8', timeout: 240000 });
-  return { ok: r.status === 0, timedOut: r.error && r.error.code === 'ETIMEDOUT', out: r.stdout + r.stderr };
+  const r = spawnSync('npx', ['tsx', '--test', '--test-concurrency=1', ...files], { cwd: pkg, encoding: 'utf-8', timeout: 240000, shell: process.platform === 'win32' });
+  return { ok: r.status === 0, timedOut: r.error && r.error.code === 'ETIMEDOUT', out: (r.stdout || '') + (r.stderr || '') };
 }
 
 console.log('baseline (unmutated) ...');

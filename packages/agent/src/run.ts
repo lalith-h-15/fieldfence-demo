@@ -46,13 +46,20 @@ const emptyBopla = (outcome: ExecutionResult['bopla']['outcome']): ExecutionResu
   ({ outcome, breaches: [], drift: [], drift_state: 'NO_DRIFT', observations: [], containers: [] });
 
 /** `universe` (optional) = extra property paths to also report when ABSENT. Benchmark replay passes the manifest's listed paths; normal runs don't. */
+const MAX_PATH = 300, MAX_OBSERVATIONS = 20000, MAX_CONTAINERS = 5000, MAX_EVIDENCE = 5000; // mirror shortText(300), observations.max(20000), containers.max(5000), evidence.max(5000) in @fieldfence/contract
+function unrepresentablePath(ev: EvaluationResult): boolean {
+  const bad = (p: string) => p.length < 1 || p.length > MAX_PATH;
+  if (ev.decisions.length > MAX_OBSERVATIONS || ev.containers.length > MAX_CONTAINERS) return true;
+  return ev.breaches.some(bad) || ev.drift.some(bad) || ev.decisions.some((d) => bad(d.property_path)) || ev.containers.some((c) => bad(c.container_path));
+}
+
 export async function runExecution(ep: EndpointDef, ctx: RunContext, universe?: string[]): Promise<ExecutionResult> {
   const started = new Date();
   const policyKey = resolvePolicyKey(ep);
   const key = executionKey({ endpoint_id: ep.id, identity: ep.identity, path: ep.path, policy_key: policyKey });
   const base = {
     execution_id: executionId(ctx.runId, key), execution_key: key, run_id: ctx.runId,
-    external_ref: ep.external_ref ?? null, endpoint_id: ep.id, identity: ep.identity, method: 'GET' as const,
+    external_ref: ep.external_ref ?? null, ...(policyKey !== null && policyKey !== `${ep.identity}|${ep.path}` ? { policy_key: policyKey } : {}), endpoint_id: ep.id, identity: ep.identity, method: 'GET' as const,
     path: ep.path, expected_status: ep.expected_status, started_at: started.toISOString(),
   };
 
@@ -107,9 +114,19 @@ export async function runExecution(ep: EndpointDef, ctx: RunContext, universe?: 
     if (!policy) {
       bopla = emptyBopla('NOT_CONFIGURED');
     } else {
-      const ev: EvaluationResult = evaluateResponse({ response, rolePolicy: policy, universe });
-      if (ev.outcome === 'OPERATIONAL_ERROR') {
+      let ev: EvaluationResult | null = null;
+      // A body nested deep enough to overflow the stack (or any other unexpected failure in the frozen engine) must not crash the whole run.
+      try { ev = evaluateResponse({ response, rolePolicy: policy, universe }); } catch { ev = null; }
+      if (ev === null) {
+        opCode = opCode ?? 'UNSUPPORTED_STRUCTURE';
+        bopla = emptyBopla('OPERATIONAL_ERROR');
+      } else if (ev.outcome === 'OPERATIONAL_ERROR') {
         opCode = opCode ?? (ev.error_code as OperationalErrorCode);
+        bopla = emptyBopla('OPERATIONAL_ERROR');
+      } else if (unrepresentablePath(ev)) {
+        // A property NAME or COUNT the result contract cannot carry (empty or > 300-char name, > 20 000 fields, > 5 000 containers). Submitting it would make the backend reject the whole run,
+        // so a hostile API could block every upload. Fail closed instead: never a PASS, no values, BOPLA reported as not evaluated.
+        opCode = opCode ?? 'UNSUPPORTED_STRUCTURE';
         bopla = emptyBopla('OPERATIONAL_ERROR');
       } else {
         bopla = {
@@ -117,10 +134,14 @@ export async function runExecution(ep: EndpointDef, ctx: RunContext, universe?: 
           observations: ev.decisions.map((d) => ({ property_path: d.property_path, policy_state: d.policy_state, presence: d.presence, decision: d.decision, leaf_kinds: d.leaf_kinds })),
           containers: ev.containers,
         };
-        evidence = [
-          ...ev.decisions.filter((d) => d.presence === 'PRESENT' && (d.decision === 'ALERT_BREACH' || d.decision === 'ALERT_DRIFT')).map((d) => leafEvidence(body, d, ctx.evidenceKey)),
-          ...ev.containers.filter((c) => c.result === 'UNREVIEWED_CONTAINER').map((c) => containerEvidence(c.container_path, 'UNREVIEWED', ctx.evidenceKey)),
-        ];
+        let evidenceOk = true;
+        try {
+          evidence = [
+            ...ev.decisions.filter((d) => d.presence === 'PRESENT' && (d.decision === 'ALERT_BREACH' || d.decision === 'ALERT_DRIFT')).map((d) => leafEvidence(body, d, ctx.evidenceKey)),
+            ...ev.containers.filter((c) => c.result === 'UNREVIEWED_CONTAINER').map((c) => containerEvidence(c.container_path, 'UNREVIEWED', ctx.evidenceKey)),
+          ];
+        } catch { evidenceOk = false; }
+        if (!evidenceOk || evidence.length > MAX_EVIDENCE) { evidence = []; opCode = opCode ?? 'UNSUPPORTED_STRUCTURE'; bopla = emptyBopla('OPERATIONAL_ERROR'); }
       }
     }
   }

@@ -9,7 +9,7 @@
 | browser → backend | session cookie (HttpOnly, SameSite=Strict, `Secure` automatically over HTTPS); CSRF header + Origin check on every state change; strict CSP |
 | agent token ≠ dashboard session | different tables, different middlewares; neither works on the other's routes |
 
-| reviewer → decisions | only dashboard sessions can POST a decision; the reviewer is the session's user; `review_decisions` is append-only (trigger); agents can only *read* current ALLOW/BLOCK decisions, which carry no names or notes |
+| reviewer → decisions | only dashboard sessions can POST a decision; the reviewer is the session's user; `review_decisions` is UPDATE-immutable (SQLite `BEFORE UPDATE` trigger); no HTTP route deletes decisions (`DELETE` is reserved for the operator-only `cli-admin.ts reset-data --yes` command, so a person with direct DB write access could delete rows); agents can only *read* current ALLOW/BLOCK decisions, which carry no names or notes |
 | agent ← decisions | fetched with the agent token, `redirect: manual`, schema-validated, fail-closed (exit 3); decisions can only refine existing policy keys and never contain `*` |
 | `/portal` (demo target) | static page, no data, strict CSP (`script-src 'self'`), no `innerHTML`; the token is typed by the user and kept in page memory |
 
@@ -40,7 +40,7 @@ Authentication is always on. See TWO_COMPUTER.md: bind to the LAN IP, open the p
 ## Not protected / out of scope (be honest in the room)
 
 * **Plain HTTP on the LAN.** Tokens and the session cookie cross the network unencrypted unless you add TLS (a reverse proxy or an SSH/Tailscale tunnel). Use a trusted network or a tunnel; set `FIELDFENCE_COOKIE_SECURE=true` and `FIELDFENCE_TRUST_PROXY=true` behind a TLS proxy.
-* Two dashboard roles exist (`admin` and `reviewer`, migration 3 `user_roles`). `reviewer` sessions can view overview/findings/executions/runs/targets/events, inspect the review queue/history/export, submit Allow/Block/Waive decisions (`POST /reviews`), and (when hosted demo mode is enabled) invoke fixed `/demo/scan` and `/demo/reset` controls. `requireAdmin` blocks `reviewer` sessions (`403 FORBIDDEN`) from `GET /agents`, `POST /agents`, `POST /agents/:id/revoke`, and `GET /system`. Only `admin` can manage agents or view system diagnostics. No per-agent target scoping; no MFA; no general audit log of dashboard actions (only `review_decisions` is append-only).
+* Single dashboard role (any signed-in user can create/revoke agents); no per-agent target scoping; no MFA; no audit log of dashboard actions.
 * Rate limiting is in-memory per process.
 * The SQLite file is not encrypted at rest.
 * A compromised agent computer can submit *consistent but false* facts (e.g. claim the API was clean). The backend verifies internal consistency and the frozen rules, not the agent's honesty or that it really contacted the target.

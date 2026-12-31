@@ -32,13 +32,15 @@ export const EnvSchema = z.object({
   FIELDFENCE_AGENT_ONLINE_SECONDS: z.coerce.number().int().min(10).max(86400).default(300),
   FIELDFENCE_MAX_SSE_CLIENTS: z.coerce.number().int().min(1).max(10000).default(200),
   FIELDFENCE_STATIC_DIR: z.string().optional(),
+  /** Public interactive demo (no login, isolated, rate-limited). Set to false to turn the public demo API off. */
+  FIELDFENCE_PUBLIC_DEMO: bool.default(true),
 }).strict().partial({ FIELDFENCE_ADMIN_PASSWORD: true });
 
 export interface Config {
   port: number; host: string; dbPath: string; allowedOrigins: string[];
   adminUsername: string; adminPassword: string | undefined; sessionTtlMs: number;
   cookieSecure: 'auto' | 'true' | 'false'; trustProxy: boolean; eventRetention: number; bcryptCost: number;
-  agentOnlineMs: number; maxSseClients: number; staticDir: string | undefined;
+  agentOnlineMs: number; maxSseClients: number; staticDir: string | undefined; publicDemo: boolean;
 }
 
 export class ConfigError extends Error {}
@@ -68,7 +70,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     adminUsername: e.FIELDFENCE_ADMIN_USERNAME, adminPassword: pw, sessionTtlMs: e.FIELDFENCE_SESSION_TTL_HOURS * 3600_000,
     cookieSecure: e.FIELDFENCE_COOKIE_SECURE, trustProxy: e.FIELDFENCE_TRUST_PROXY, eventRetention: e.FIELDFENCE_EVENT_RETENTION,
     bcryptCost: e.FIELDFENCE_BCRYPT_COST, agentOnlineMs: e.FIELDFENCE_AGENT_ONLINE_SECONDS * 1000,
-    maxSseClients: e.FIELDFENCE_MAX_SSE_CLIENTS, staticDir: e.FIELDFENCE_STATIC_DIR,
+    maxSseClients: e.FIELDFENCE_MAX_SSE_CLIENTS, staticDir: e.FIELDFENCE_STATIC_DIR, publicDemo: e.FIELDFENCE_PUBLIC_DEMO,
   };
 }
 
@@ -78,6 +80,6 @@ export function redactedConfig(c: Config): Record<string, unknown> {
     host: c.host, port: c.port, allowed_origins: c.allowedOrigins, session_ttl_hours: c.sessionTtlMs / 3600_000,
     cookie_secure: c.cookieSecure, trust_proxy: c.trustProxy, event_retention: c.eventRetention,
     agent_online_seconds: c.agentOnlineMs / 1000, max_sse_clients: c.maxSseClients,
-    admin_bootstrap_password_configured: c.adminPassword !== undefined,
+    admin_bootstrap_password_configured: c.adminPassword !== undefined, public_demo: c.publicDemo,
   };
 }

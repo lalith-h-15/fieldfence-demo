@@ -11,6 +11,9 @@ const pkg = path.join(__dirname, '..');
 const A = ['test/auth.test.ts'], I = ['test/ingest.test.ts'], Q = ['test/queries.test.ts'], S = ['test/sse.test.ts'], D = ['test/config-db.test.ts'], R = ['test/reviews.test.ts'];
 
 const MUTANTS = [
+  ['review: custom policy_key ignored in the queue', 'src/reviews.ts', "SELECT COALESCE(json_extract(e.result_json, '$.policy_key'), f.identity || '|' || f.path) AS policy_key, f.identity", "SELECT f.identity || '|' || f.path AS policy_key, f.identity", R],
+  ['review: custom policy_key ignored when recording a decision', 'src/reviews.ts', "f.property_path, COALESCE(json_extract(e.result_json, '$.policy_key'), f.identity || '|' || f.path) AS policy_key\n", "f.property_path, f.identity || '|' || f.path AS policy_key\n", R],
+  ['review: endpoints sharing one policy key not merged', 'src/reviews.ts', "GROUP BY COALESCE(json_extract(e.result_json, '$.policy_key'), f.identity || '|' || f.path), f.property_path", "GROUP BY f.identity, f.path, f.property_path", R],
   // ---- review queue (decisions are the product: who decided what, and what the agent is told)
   ['review: reviewer name taken from the request body', 'src/app.ts', "(req.body ?? {}) as DecisionInput, res.locals.user!.username)", "(req.body ?? {}) as DecisionInput, String((req.body as { reviewer?: string })?.reviewer ?? res.locals.user!.username))", R],
   ['review: BLOCK/WAIVE accepted without a reason', 'src/reviews.ts', "if (decision !== 'ALLOW' && note.trim().length < 3) throw", "if (false) throw", R],
@@ -75,7 +78,7 @@ const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const originals = new Map();
 const restoreAll = () => { for (const [f, b] of originals) fs.writeFileSync(f, b); };
 process.on('SIGINT', () => { restoreAll(); process.exit(130); }); process.on('exit', restoreAll);
-const run = (files) => { const r = spawnSync('npx', ['tsx', '--test', '--test-concurrency=1', ...files], { cwd: pkg, encoding: 'utf-8', timeout: 280000 }); return { ok: r.status === 0, out: (r.stdout || '') + (r.stderr || ''), timedOut: r.error && r.error.code === 'ETIMEDOUT' }; };
+const run = (files) => { const r = spawnSync('npx', ['tsx', '--test', '--test-concurrency=1', ...files], { cwd: pkg, encoding: 'utf-8', timeout: 280000, shell: process.platform === 'win32' }); return { ok: r.status === 0, out: (r.stdout || '') + (r.stderr || ''), timedOut: r.error && r.error.code === 'ETIMEDOUT' }; };
 
 const only = process.argv[2] ? new RegExp(process.argv[2], 'i') : null;
 console.log('baseline ...'); const base = run([...new Set(MUTANTS.flatMap((m) => m[4]))]);

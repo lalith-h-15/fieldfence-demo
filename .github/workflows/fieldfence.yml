@@ -26,4 +26,3 @@ jobs:
         with:
           config: ci/agent.config.json
           policy-overrides: ci/fieldfence.overrides.json
-          run-label: gh-${{ github.run_id }}

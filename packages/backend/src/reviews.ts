@@ -36,11 +36,11 @@ function statusOf(d: Row | null, now: number): QueueItem['status'] {
 /** Active drift (live runs only), one row per (identity, endpoint path, property), newest finding as representative. */
 export function reviewQueue(db: Db, now = Date.now()): { items: QueueItem[]; counts: Record<string, number> } {
   const rows = db.prepare(`
-    SELECT f.identity, f.path, f.property_path, MAX(f.id) AS finding_id, MIN(f.created_at) AS first_seen, MAX(f.created_at) AS last_seen, COUNT(*) AS occurrences
+    SELECT COALESCE(json_extract(e.result_json, '$.policy_key'), f.identity || '|' || f.path) AS policy_key, f.identity, f.path, f.property_path, MAX(f.id) AS finding_id, MIN(f.created_at) AS first_seen, MAX(f.created_at) AS last_seen, COUNT(*) AS occurrences
     FROM findings f JOIN executions e ON e.execution_id = f.execution_id
-    WHERE ${MODE_RUN} AND ${ACTIVE_DRIFT} GROUP BY f.identity, f.path, f.property_path ORDER BY MAX(f.id) DESC LIMIT 500`).all() as Row[];
+    WHERE ${MODE_RUN} AND ${ACTIVE_DRIFT} GROUP BY COALESCE(json_extract(e.result_json, '$.policy_key'), f.identity || '|' || f.path), f.property_path ORDER BY MAX(f.id) DESC LIMIT 500`).all() as Row[];
   const items = rows.map((r): QueueItem => {
-    const policy_key = `${r.identity}|${r.path}`; const decision = currentDecision(db, policy_key, String(r.property_path));
+    const policy_key = String(r.policy_key); const decision = currentDecision(db, policy_key, String(r.property_path));
     return { policy_key, identity: String(r.identity), path: String(r.path), property_path: String(r.property_path), finding_id: Number(r.finding_id),
       first_seen: String(r.first_seen), last_seen: String(r.last_seen), occurrences: Number(r.occurrences), status: statusOf(decision, now), decision };
   });
@@ -67,12 +67,13 @@ export function recordDecision(db: Db, input: DecisionInput, reviewer: string, n
     if (!Number.isFinite(t) || t <= now.getTime() || t > now.getTime() + 365 * 86400_000) throw new HttpError(400, 'INVALID_REQUEST', 'expires_at must be a future ISO date within one year.');
     expires = new Date(t).toISOString();
   }
-  const f = db.prepare('SELECT id, class, identity, path, property_path FROM findings WHERE id = ?').get(fid) as Row | undefined;
+  const f = db.prepare(`SELECT f.id, f.class, f.identity, f.path, f.property_path, COALESCE(json_extract(e.result_json, '$.policy_key'), f.identity || '|' || f.path) AS policy_key
+    FROM findings f JOIN executions e ON e.execution_id = f.execution_id WHERE f.id = ?`).get(fid) as Row | undefined;
   if (!f) throw new HttpError(404, 'NOT_FOUND', 'No such finding.');
   if (f.class !== 'UNREVIEWED_DRIFT') throw new HttpError(409, 'NOT_REVIEWABLE', 'Only unreviewed drift can be reviewed; confirmed breaches are fixed in the API, not waived here.');
   const prop = String(f.property_path);
   if (!PROPERTY_PATH_RE.test(prop)) throw new HttpError(422, 'UNSUPPORTED_PROPERTY', 'This property path cannot be expressed as a policy rule (for example an array container); review it by editing the policy file.');
-  const key = `${f.identity}|${f.path}`;
+  const key = String(f.policy_key);
   return tx(db, () => {
     const r = db.prepare('INSERT INTO review_decisions (policy_key, property_path, decision, reviewer, note, decided_at, expires_at, finding_id) VALUES (?,?,?,?,?,?,?,?)')
       .run(key, prop, decision, reviewer, note.trim(), now.toISOString(), expires, fid);

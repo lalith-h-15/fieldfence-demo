@@ -5,14 +5,7 @@ import type { Mode } from './types';
 import { ago } from './ui';
 
 const STATUS_TEXT: Record<LiveStatus, string> = { connecting: 'Connecting…', live: 'Live', reconnecting: 'Reconnecting…', offline: 'Disconnected — retrying' };
-const NAV_ALL: [string, string, boolean][] = [
-  ['/', 'Overview', false],
-  ['/findings', 'Findings', false],
-  ['/review', 'Review queue', false],
-  ['/executions', 'Execution history', false],
-  ['/agents', 'Agents & targets', true],
-  ['/settings', 'Settings & health', true],
-];
+const NAV: [string, string][] = [['/', 'Overview'], ['/findings', 'Findings'], ['/review', 'Review queue'], ['/executions', 'Execution history'], ['/agents', 'Agents & targets'], ['/settings', 'Settings & health']];
 
 export function ConnectionStatus() {
   const { status, lastEventAt } = useLive();
@@ -24,20 +17,14 @@ export function ConnectionStatus() {
   );
 }
 
-export function Layout({ user, role = 'admin', demo = false, onLogout }: { user: string; role?: 'admin' | 'reviewer'; demo?: boolean; onLogout: () => void }) {
+export function Layout({ user, onLogout }: { user: string; onLogout: () => void }) {
   const { mode, setMode, status } = useLive();
-  const nav = NAV_ALL.filter(([, , adminOnly]) => !adminOnly || role === 'admin');
   return (
     <div className="shell">
       <a className="skip" href="#main">Skip to content</a>
-      {demo && (
-        <div className="banner" role="note" style={{ background: '#1e293b', color: '#e2e8f0', borderBottom: '1px solid #38bdf8' }}>
-          Synthetic demo data only — resets when the service restarts. Signed in as limited <strong>{role}</strong> account ({user}).
-        </div>
-      )}
       <header className="topbar">
         <div className="brand"><span aria-hidden="true">⛨</span> FieldFence</div>
-        <nav aria-label="Main"><ul>{nav.map(([to, label]) => <li key={to}><NavLink to={to} end={to === '/'}>{label}</NavLink></li>)}</ul></nav>
+        <nav aria-label="Main"><ul>{NAV.map(([to, label]) => <li key={to}><NavLink to={to} end={to === '/'}>{label}</NavLink></li>)}</ul></nav>
         <div className="tools">
           <label>Data <select value={mode} onChange={(e) => setMode(e.target.value as Mode)} aria-label="Data set">
             <option value="run">Live runs</option><option value="benchmark">Benchmark</option><option value="all">Everything</option></select></label>

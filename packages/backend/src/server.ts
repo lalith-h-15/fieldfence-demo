@@ -32,6 +32,7 @@ async function main(): Promise<void> {
   const stop = (sig: string) => {
     log(`${sig} received, shutting down`);
     hub.close();
+    (app.locals.demo as { closeAll(): void } | undefined)?.closeAll();
     server.close(() => { try { db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); db.close(); } catch { /* ignore */ } process.exit(0); });
     setTimeout(() => process.exit(0), 3000).unref();
   };

@@ -1,0 +1,130 @@
+{
+  "target": {
+    "base_url": "http://127.0.0.1:3199",
+    "timeout_ms": 8000,
+    "max_body_bytes": 1048576
+  },
+  "identities": {
+    "alice": {
+      "token_env": "CONDUIT_TOKEN_ALICE"
+    },
+    "bob": {
+      "token_env": "CONDUIT_TOKEN_BOB"
+    }
+  },
+  "policy_file": "policy.json",
+  "endpoints": [
+    {
+      "id": "alice-api-user",
+      "identity": "alice",
+      "path": "/api/user",
+      "expected_status": 200,
+      "object_access": "NOT_APPLICABLE"
+    },
+    {
+      "id": "alice-api-profiles-alice",
+      "identity": "alice",
+      "path": "/api/profiles/alice",
+      "expected_status": 200,
+      "object_access": "NOT_APPLICABLE"
+    },
+    {
+      "id": "alice-api-profiles-bob",
+      "identity": "alice",
+      "path": "/api/profiles/bob",
+      "expected_status": 200,
+      "object_access": "NOT_APPLICABLE"
+    },
+    {
+      "id": "alice-api-articles",
+      "identity": "alice",
+      "path": "/api/articles",
+      "expected_status": 200,
+      "object_access": "NOT_APPLICABLE"
+    },
+    {
+      "id": "alice-api-articles-feed",
+      "identity": "alice",
+      "path": "/api/articles/feed",
+      "expected_status": 200,
+      "object_access": "NOT_APPLICABLE"
+    },
+    {
+      "id": "alice-api-articles-fieldfence-review-article",
+      "identity": "alice",
+      "path": "/api/articles/fieldfence-review-article",
+      "expected_status": 200,
+      "object_access": "NOT_APPLICABLE"
+    },
+    {
+      "id": "alice-api-articles-fieldfence-review-article-comments",
+      "identity": "alice",
+      "path": "/api/articles/fieldfence-review-article/comments",
+      "expected_status": 200,
+      "object_access": "NOT_APPLICABLE"
+    },
+    {
+      "id": "alice-api-tags",
+      "identity": "alice",
+      "path": "/api/tags",
+      "expected_status": 200,
+      "object_access": "NOT_APPLICABLE"
+    },
+    {
+      "id": "bob-api-user",
+      "identity": "bob",
+      "path": "/api/user",
+      "expected_status": 200,
+      "object_access": "NOT_APPLICABLE"
+    },
+    {
+      "id": "bob-api-profiles-alice",
+      "identity": "bob",
+      "path": "/api/profiles/alice",
+      "expected_status": 200,
+      "object_access": "NOT_APPLICABLE"
+    },
+    {
+      "id": "bob-api-profiles-bob",
+      "identity": "bob",
+      "path": "/api/profiles/bob",
+      "expected_status": 200,
+      "object_access": "NOT_APPLICABLE"
+    },
+    {
+      "id": "bob-api-articles",
+      "identity": "bob",
+      "path": "/api/articles",
+      "expected_status": 200,
+      "object_access": "NOT_APPLICABLE"
+    },
+    {
+      "id": "bob-api-articles-feed",
+      "identity": "bob",
+      "path": "/api/articles/feed",
+      "expected_status": 200,
+      "object_access": "NOT_APPLICABLE"
+    },
+    {
+      "id": "bob-api-articles-fieldfence-review-article",
+      "identity": "bob",
+      "path": "/api/articles/fieldfence-review-article",
+      "expected_status": 200,
+      "object_access": "NOT_APPLICABLE"
+    },
+    {
+      "id": "bob-api-articles-fieldfence-review-article-comments",
+      "identity": "bob",
+      "path": "/api/articles/fieldfence-review-article/comments",
+      "expected_status": 200,
+      "object_access": "NOT_APPLICABLE"
+    },
+    {
+      "id": "bob-api-tags",
+      "identity": "bob",
+      "path": "/api/tags",
+      "expected_status": 200,
+      "object_access": "NOT_APPLICABLE"
+    }
+  ]
+}

@@ -26,7 +26,7 @@ Allow the port in the OS firewall **for computer A's address only**:
 * Linux (ufw): `sudo ufw allow from 192.168.1.30 to any port 4200 proto tcp`
 * macOS: allow incoming connections for `node` when prompted, or use `pf`.
 
-Start it and open `http://192.168.1.20:4200/` on B (sign in as `admin`):
+Start it and open `http://192.168.1.20:4200/console/` on B (sign in as `admin`; the root `/` is the public site):
 ```
 node scripts/demo.mjs backend
 ```

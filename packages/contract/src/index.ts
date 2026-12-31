@@ -93,6 +93,8 @@ export const ExecutionResultSchema = z.object({
   execution_key: z.string().regex(/^ek_[0-9a-f]{16}$/),
   run_id: z.string().regex(/^run_[0-9a-f]{16}$/),
   external_ref: z.string().max(100).nullable(), // e.g. the manifest execution id "O01_v1"
+  /** The policy key this check was judged under. Sent ONLY when the endpoint uses a custom `policy_key` (the default is `identity|path`), so the review queue can address the right policy rule. */
+  policy_key: shortText(400).nullable().optional(),
   endpoint_id: shortText(100),
   identity: shortText(60),
   method: z.literal('GET'),
@@ -183,3 +185,4 @@ export const PolicyOverridesSchema = z.object({
   }).strict()),
 }).strict();
 export type PolicyOverrides = z.infer<typeof PolicyOverridesSchema>;
+export { sensitiveReason } from './sensitive';

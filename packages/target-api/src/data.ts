@@ -3,16 +3,16 @@ import type { ClassRecord, Identity, StudentRecord } from './types';
 
 export const STUDENTS: Record<number, StudentRecord> = {
   101: {
-    id: 101, name: 'Student 101', email: 'student101@demo.local', display_name: 'S101',
+    id: 101, name: 'Asha Menon', email: 'asha@campus.test', display_name: 'Asha M.',
     internal_remarks: 'Needs attendance follow-up', admin_notes: 'Fee waiver pending',
     faculty_remarks: 'Strong in algorithms', risk_flag: 'HIGH_ATTRITION_RISK',
-    grade_explanation: 'Curved +4', disciplinary_record: 'None',
+    grade_explanation: 'Curved by +4 after moderation', disciplinary_record: 'None',
     private_contact_number: '+91-90000-00101', internal_case_id: 'CASE-7741',
     admin_review_status: 'UNDER_REVIEW',
     marks: [{ course: 'CS101', score: 82 }, { course: 'MA102', score: 74 }],
   },
   102: {
-    id: 102, name: 'Student 102', email: 'student102@demo.local', display_name: 'S102',
+    id: 102, name: 'Vikram Nair', email: 'vikram@campus.test', display_name: 'Vikram N.',
     internal_remarks: 'Scholarship candidate', admin_notes: 'Hostel allotment issue',
     faculty_remarks: 'Participates well', risk_flag: 'LOW',
     grade_explanation: 'No moderation applied', disciplinary_record: 'Warning (2025)',

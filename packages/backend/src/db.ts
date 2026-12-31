@@ -146,13 +146,6 @@ CREATE INDEX idx_review_current ON review_decisions(policy_key, property_path, i
 CREATE TRIGGER review_decisions_no_update BEFORE UPDATE ON review_decisions BEGIN SELECT RAISE(ABORT, 'review_decisions is append-only'); END;
 `,
   },
-  {
-    id: 3, name: 'user_roles',
-    sql: `
--- Role-based access for hosted demo reviewer accounts (admin vs limited reviewer).
-ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'admin' CHECK (role IN ('admin','reviewer'));
-`,
-  },
 ];
 
 const checksum = (s: string) => createHash('sha256').update(s).digest('hex');

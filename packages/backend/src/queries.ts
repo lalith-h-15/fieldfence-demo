@@ -123,14 +123,9 @@ export function overview(db: Db, mode: unknown, onlineMs: number, now = Date.now
   const p2: Params = []; const m2 = modeClause(mode, 'f.mode', p2);
   const cat = (c: string, active: boolean) => num(one(db, `SELECT COUNT(*) AS n FROM findings f JOIN executions e ON e.execution_id = f.execution_id WHERE ${m2} AND f.category = ? ${active ? `AND ${ACTIVE}` : ''}`, [...p2, c])?.n);
 
-  const agents = all(db, 'SELECT id, name, last_seen_at, revoked_at FROM agents ORDER BY created_at DESC');
+  const agents = all(db, 'SELECT id, last_seen_at, revoked_at FROM agents');
   const live = agents.filter((a) => !a.revoked_at);
   const online = live.filter((a) => a.last_seen_at && now - Date.parse(String(a.last_seen_at)) <= onlineMs).length;
-  const agentSummaries = agents.map((a) => ({
-    id: String(a.id),
-    name: String(a.name),
-    status: a.revoked_at ? 'REVOKED' : a.last_seen_at && now - Date.parse(String(a.last_seen_at)) <= onlineMs ? 'ONLINE' : 'OFFLINE',
-  }));
 
   return {
     totals: { executions: total, passed: verdicts.PASS ?? 0, operational_errors: verdicts.OPERATIONAL_ERROR ?? 0, failed_checks: verdicts.STATUS_ASSERTION_FAILED ?? 0, not_evaluated: verdicts.NOT_EVALUATED ?? 0 },
@@ -141,7 +136,7 @@ export function overview(db: Db, mode: unknown, onlineMs: number, now = Date.now
       by_class_active: all(db, `SELECT f.class, COUNT(*) AS n FROM findings f JOIN executions e ON e.execution_id = f.execution_id WHERE ${m2} AND ${ACTIVE} GROUP BY f.class`, p2)
         .reduce<Record<string, number>>((a, r) => { a[String(r.class)] = num(r.n); return a; }, {}),
     },
-    agents: { total: live.length, online, revoked: agents.length - live.length, items: agentSummaries },
+    agents: { total: live.length, online, revoked: agents.length - live.length },
     recent_runs: listRuns(db, { mode, limit: '8' }),
     latest_run: listRuns(db, { mode, limit: '1' })[0] ?? null,
     targets: targets(db, mode),

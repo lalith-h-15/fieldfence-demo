@@ -173,3 +173,32 @@ test('waiver expiry must be a future date within one year; a path the policy can
     } else assert.fail('expected the odd property to appear in the queue');
   } finally { await b.stop(); }
 });
+
+test('CUSTOM POLICY KEY: the queue, the decision and the exported overrides all use the endpoint\'s real policy_key, not identity|path', async () => {
+  const { b, s } = await setup();
+  try {
+    await submit(b, await buildSubmission('rq-custom', [{ ...DRIFT[0]!, customKey: 'shared-marks-policy' }]));
+    const q = (await get(b.url, '/api/v1/reviews', s.headers)).body;
+    const item = q.items.find((i: any) => i.property_path === 'grade_explanation');
+    assert.equal(item.policy_key, 'shared-marks-policy', 'not the default identity|path');
+    const r = await post(b.url, '/api/v1/reviews', { finding_id: item.finding_id, decision: 'BLOCK', note: 'internal note, must not reach students' }, s.headers);
+    assert.equal(r.status, 201); assert.equal(r.body.decision.policy_key, 'shared-marks-policy');
+    const ov = (await get(b.url, '/api/v1/reviews/export', s.headers)).body;
+    assert.deepEqual(ov.rules['shared-marks-policy'], { allow: [], deny: ['grade_explanation'] });
+    assert.equal(ov.rules['s101|/api/students/101/marks'], undefined, 'nothing is written under the default key');
+    assert.equal(PolicyOverridesSchema.safeParse(ov).success, true);
+    assert.equal((await get(b.url, '/api/v1/reviews', s.headers)).body.items.find((i: any) => i.property_path === 'grade_explanation').status, 'BLOCKED');
+  } finally { await b.stop(); }
+});
+
+test('CUSTOM POLICY KEY: two endpoints that share one key share one queue row, and a default-key endpoint is unaffected', async () => {
+  const { b, s } = await setup();
+  try {
+    await submit(b, await buildSubmission('rq-shared', [
+      { id: 'a', path: '/api/a', body: { id: 1, newfield: 'x' }, customKey: 'shared' }, { id: 'b', path: '/api/b', body: { id: 1, newfield: 'y' }, customKey: 'shared' },
+      { id: 'c', path: '/api/c', body: { id: 1, newfield: 'z' } }]));
+    const items = (await get(b.url, '/api/v1/reviews', s.headers)).body.items.filter((i: any) => i.property_path === 'newfield');
+    assert.deepEqual(items.map((i: any) => i.policy_key).sort(), ['s101|/api/c', 'shared']);
+    assert.equal(items.find((i: any) => i.policy_key === 'shared').occurrences, 2);
+  } finally { await b.stop(); }
+});

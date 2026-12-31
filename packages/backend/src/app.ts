@@ -15,15 +15,10 @@ import * as q from './queries';
 import { policyOverrides, recordDecision, reviewHistory, reviewQueue, type DecisionInput } from './reviews';
 import { DUMMY_HASH, RateLimiter, generateAgentToken, newSessionId, parseAgentToken, safeEqualHex, sha256, verifyPassword, canonicalJson } from './security';
 import { SseHub } from './sse';
+import { DemoManager } from './demo/engine';
+import { publicRouter } from './demo/routes';
 
-export interface DemoHooks {
-  enabled: boolean;
-  reviewerUsername?: string;
-  reviewerHint?: string;
-  scan: () => Promise<{ run_id: string; verdict_counts: Record<string, number>; exit_code: number }>;
-  reset: () => Promise<{ run_id: string; verdict_counts: Record<string, number>; exit_code: number }>;
-}
-export interface Deps { db: Db; cfg: Config; hub: SseHub; startedAt?: number; log?: (line: string) => void; demo?: DemoHooks }
+export interface Deps { db: Db; cfg: Config; hub: SseHub; startedAt?: number; log?: (line: string) => void; demo?: DemoManager }
 
 const SESSION_COOKIE = 'ff_session';
 const CSRF_HEADER = 'x-fieldfence-csrf';
@@ -31,7 +26,7 @@ const AGENT_NAME = /^[A-Za-z0-9][A-Za-z0-9 _.-]{2,59}$/;
 export const VERSION = '0.1.0';
 
 interface AgentCtx { id: string; name: string }
-interface UserCtx { id: number; username: string; role: 'admin' | 'reviewer'; sessionHash: string }
+interface UserCtx { id: number; username: string; sessionHash: string }
 declare module 'express-serve-static-core' { interface Locals { agent?: AgentCtx; user?: UserCtx } }
 
 export function createApp(d: Deps) {
@@ -47,8 +42,6 @@ export function createApp(d: Deps) {
   const submitLimit = new RateLimiter(120, 60_000);  // submissions per agent per minute
   const loginIp = new RateLimiter(30, 15 * 60_000);  // login attempts per IP per 15 min
   const loginUser = new RateLimiter(5, 15 * 60_000); // failed logins per username per 15 min
-  const demoScanLimit = new RateLimiter(10, 60_000); // fixed demo scan limit per IP per minute
-  const demoResetLimit = new RateLimiter(5, 60_000); // demo reset limit per IP per minute
 
   const origins = new Set(cfg.allowedOrigins);
   const ip = (req: Request) => req.ip ?? req.socket.remoteAddress ?? 'unknown';
@@ -143,18 +136,14 @@ export function createApp(d: Deps) {
     const id = parseCookies(req.headers.cookie)[SESSION_COOKIE];
     if (!id || id.length > 100) return null;
     const hash = sha256(id);
-    const row = db.prepare('SELECT s.user_id, s.expires_at, u.username, u.role FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').get(hash) as { user_id: number; expires_at: string; username: string; role: 'admin' | 'reviewer' } | undefined;
+    const row = db.prepare('SELECT s.user_id, s.expires_at, u.username FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').get(hash) as { user_id: number; expires_at: string; username: string } | undefined;
     if (!row || Date.parse(row.expires_at) <= Date.now()) return null;
-    return { id: row.user_id, username: row.username, role: row.role === 'reviewer' ? 'reviewer' : 'admin', sessionHash: hash };
+    return { id: row.user_id, username: row.username, sessionHash: hash };
   };
   const requireSession: RequestHandler = (req, res, next) => {
     const u = findSession(req);
     if (!u) throw new HttpError(401, 'UNAUTHENTICATED', 'Sign in required.');
     res.locals.user = u;
-    next();
-  };
-  const requireAdmin: RequestHandler = (_req, res, next) => {
-    if (res.locals.user?.role !== 'admin') throw new HttpError(403, 'FORBIDDEN', 'This action requires an administrator account.');
     next();
   };
   // CSRF defence in depth: SameSite=Strict cookie + a custom header browsers will not send cross-site without CORS approval
@@ -179,12 +168,10 @@ export function createApp(d: Deps) {
   api.post('/auth/login', async (req, res) => {
     const { username, password } = (req.body ?? {}) as { username?: unknown; password?: unknown };
     if (typeof username !== 'string' || typeof password !== 'string' || username.length > 80 || password.length > 200) throw new HttpError(400, 'INVALID_REQUEST', 'username and password are required.');
-    const normalizedUsername = username.trim();
-    if (normalizedUsername.length === 0 || password.length === 0) throw new HttpError(400, 'INVALID_REQUEST', 'username and password are required.');
     // Keyed by (client IP, username): an unauthenticated third party can no longer lock the real admin out by failing logins from elsewhere.
-    const loginKey = `${ip(req)}|${normalizedUsername.toLowerCase()}`;
+    const loginKey = `${ip(req)}|${username.toLowerCase()}`;
     if (!loginIp.hit(ip(req)) || !loginUser.hit(loginKey)) throw new HttpError(429, 'RATE_LIMITED', 'Too many login attempts; try again later.');
-    const u = db.prepare('SELECT id, username, role, password_hash FROM users WHERE username = ?').get(normalizedUsername) as { id: number; username: string; role: 'admin' | 'reviewer'; password_hash: string } | undefined;
+    const u = db.prepare('SELECT id, username, password_hash FROM users WHERE username = ?').get(username) as { id: number; username: string; password_hash: string } | undefined;
     const ok = await verifyPassword(password, u?.password_hash ?? DUMMY_HASH);
     if (!u || !ok) throw new HttpError(401, 'INVALID_CREDENTIALS', 'Invalid username or password.');
     loginUser.reset(loginKey);
@@ -192,7 +179,7 @@ export function createApp(d: Deps) {
     db.prepare('INSERT INTO sessions (id_hash, user_id, created_at, expires_at, last_seen_at) VALUES (?,?,?,?,?)').run(s.hash, u.id, now.toISOString(), new Date(now.getTime() + cfg.sessionTtlMs).toISOString(), now.toISOString());
     db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now.toISOString());
     res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${s.id}; ${cookieOpts(req, cfg.sessionTtlMs)}`);
-    res.json({ user: { username: u.username, role: u.role === 'reviewer' ? 'reviewer' : 'admin' } });
+    res.json({ user: { username: u.username } });
   });
   api.post('/auth/logout', (req, res) => {
     const id = parseCookies(req.headers.cookie)[SESSION_COOKIE];
@@ -203,17 +190,7 @@ export function createApp(d: Deps) {
   api.get('/auth/me', (req, res) => {
     const u = findSession(req);
     if (!u) throw new HttpError(401, 'UNAUTHENTICATED', 'Sign in required.');
-    res.json({ user: { username: u.username, role: u.role } });
-  });
-  api.get('/demo/info', (_req, res) => {
-    if (!d.demo?.enabled) { res.json({ enabled: false }); return; }
-    res.json({
-      enabled: true,
-      synthetic: true,
-      resets_on_restart: true,
-      reviewer_username: d.demo.reviewerUsername ?? 'reviewer',
-      reviewer_hint: d.demo.reviewerHint ?? null,
-    });
+    res.json({ user: { username: u.username } });
   });
 
   const guarded = express.Router();
@@ -233,9 +210,9 @@ export function createApp(d: Deps) {
   });
   guarded.get('/runs', (req, res) => { res.json({ items: q.listRuns(db, { ...req.query, mode: modeOf(req) }) }); });
   guarded.get('/targets', (req, res) => { res.json({ items: q.targets(db, modeOf(req)) }); });
-  guarded.get('/agents', requireAdmin, (_req, res) => { res.json({ items: q.listAgents(db, cfg.agentOnlineMs) }); });
+  guarded.get('/agents', (_req, res) => { res.json({ items: q.listAgents(db, cfg.agentOnlineMs) }); });
 
-  guarded.post('/agents', requireAdmin, (req, res) => {
+  guarded.post('/agents', (req, res) => {
     const name = (req.body as { name?: unknown } | undefined)?.name;
     if (typeof name !== 'string' || !AGENT_NAME.test(name)) throw new HttpError(400, 'INVALID_REQUEST', 'name must be 3-60 characters: letters, digits, space, _ . -');
     if ((db.prepare('SELECT COUNT(*) AS n FROM agents WHERE revoked_at IS NULL').get() as { n: number }).n >= 100) throw new HttpError(409, 'LIMIT_REACHED', 'Too many active agents.');
@@ -253,7 +230,7 @@ export function createApp(d: Deps) {
     // The ONLY time the raw token is ever returned. It cannot be recovered later because only its hash is stored.
     res.status(201).json({ agent: { id: t.agentId, name, created_at: now }, token: t.token, notice: 'Store this token now. It will not be shown again.' });
   });
-  guarded.post('/agents/:id/revoke', requireAdmin, (req, res) => {
+  guarded.post('/agents/:id/revoke', (req, res) => {
     const id = String(req.params.id);
     const r = tx(db, () => {
       const c = db.prepare('UPDATE agents SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL').run(new Date().toISOString(), id);
@@ -275,7 +252,7 @@ export function createApp(d: Deps) {
     res.status(201).json({ decision: row });
   });
 
-  guarded.get('/system', requireAdmin, (_req, res) => {
+  guarded.get('/system', (_req, res) => {
     const loopback = ['127.0.0.1', '::1', 'localhost'].includes(cfg.host);
     const warnings: string[] = [];
     if (!loopback) warnings.push('Backend is bound to a non-loopback address. Traffic is plain HTTP unless a TLS tunnel/proxy is used; do not expose it to untrusted networks.');
@@ -288,22 +265,6 @@ export function createApp(d: Deps) {
     });
   });
 
-  // ---- fixed, rate-limited demo controls (only active when hosted demo mode is enabled) ----
-  guarded.post('/demo/scan', async (req, res) => {
-    if (!d.demo?.enabled) throw new HttpError(404, 'NOT_FOUND', 'Demo mode is not enabled.');
-    if (!demoScanLimit.hit(ip(req))) throw new HttpError(429, 'RATE_LIMITED', 'Please wait a moment before running another demo scan.');
-    const result = await d.demo.scan();
-    hub.notify();
-    res.json(result);
-  });
-  guarded.post('/demo/reset', async (req, res) => {
-    if (!d.demo?.enabled) throw new HttpError(404, 'NOT_FOUND', 'Demo mode is not enabled.');
-    if (!demoResetLimit.hit(ip(req))) throw new HttpError(429, 'RATE_LIMITED', 'Please wait a moment before resetting the demo again.');
-    const result = await d.demo.reset();
-    hub.notify();
-    res.json(result);
-  });
-
   guarded.get('/events', (req, res) => {
     const user = res.locals.user!;
     const cursor = SseHub.cursorFrom(req, req.query.lastEventId);
@@ -311,16 +272,20 @@ export function createApp(d: Deps) {
   });
 
   api.use(guarded);
+  // Public, read-only demo API: separate router, no session, isolated per-run state. Mounted BEFORE the guarded dashboard API and shares nothing with it.
+  const demo = d.demo ?? new DemoManager();
+  app.locals.demo = demo;
+  app.use('/api/public/v1', publicRouter(demo, origins, cfg.publicDemo, ip));
   app.use('/api/v1', api);
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'NOT_FOUND', 'No such API route.')));
 
   // ============================ dashboard static files (production build), SPA fallback ============================
   const staticDir = cfg.staticDir ? resolve(cfg.staticDir) : undefined;
   if (staticDir && existsSync(join(staticDir, 'index.html'))) {
-    app.use(express.static(staticDir, { index: false, dotfiles: 'ignore', maxAge: '1h', setHeaders: (r, p) => { if (p.endsWith('index.html')) r.setHeader('Cache-Control', 'no-store'); } }));
+    app.use(express.static(staticDir, { index: false, maxAge: '1h', setHeaders: (r, p) => { if (p.endsWith('index.html')) r.setHeader('Cache-Control', 'no-store'); } }));
     app.use((req, res, next) => {
       if (req.method !== 'GET' && req.method !== 'HEAD') return next();
-      res.setHeader('Cache-Control', 'no-store'); res.sendFile('index.html', { root: staticDir, dotfiles: 'ignore' });
+      res.setHeader('Cache-Control', 'no-store'); res.sendFile('index.html', { root: staticDir });
     });
   }
 

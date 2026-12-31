@@ -1,0 +1,18 @@
+  PASS                    alice      GET /api/user                        http=200  STATUS_MATCH/NOT_APPLICABLE
+~ DRIFT                   alice      GET /api/profiles/alice              http=200  STATUS_MATCH/NOT_APPLICABLE  DRIFT: profile.followersCount
+~ DRIFT                   alice      GET /api/profiles/bob                http=200  STATUS_MATCH/NOT_APPLICABLE  DRIFT: profile.followersCount
+~ DRIFT                   alice      GET /api/articles                    http=200  STATUS_MATCH/NOT_APPLICABLE  DRIFT: articles[].author.followersCount
+  PASS                    alice      GET /api/articles/feed               http=200  STATUS_MATCH/NOT_APPLICABLE
+~ DRIFT                   alice      GET /api/articles/fieldfence-review-article http=200  STATUS_MATCH/NOT_APPLICABLE  DRIFT: article.author.followersCount
+~ DRIFT                   alice      GET /api/articles/fieldfence-review-article/comments http=200  STATUS_MATCH/NOT_APPLICABLE  DRIFT: comments[].author.followersCount
+  PASS                    alice      GET /api/tags                        http=200  STATUS_MATCH/NOT_APPLICABLE
+  PASS                    bob        GET /api/user                        http=200  STATUS_MATCH/NOT_APPLICABLE
+~ DRIFT                   bob        GET /api/profiles/alice              http=200  STATUS_MATCH/NOT_APPLICABLE  DRIFT: profile.followersCount
+~ DRIFT                   bob        GET /api/profiles/bob                http=200  STATUS_MATCH/NOT_APPLICABLE  DRIFT: profile.followersCount
+~ DRIFT                   bob        GET /api/articles                    http=200  STATUS_MATCH/NOT_APPLICABLE  DRIFT: articles[].author.followersCount
+~ DRIFT                   bob        GET /api/articles/feed               http=200  STATUS_MATCH/NOT_APPLICABLE  DRIFT: articles[].author.followersCount
+~ DRIFT                   bob        GET /api/articles/fieldfence-review-article http=200  STATUS_MATCH/NOT_APPLICABLE  DRIFT: article.author.followersCount
+~ DRIFT                   bob        GET /api/articles/fieldfence-review-article/comments http=200  STATUS_MATCH/NOT_APPLICABLE  DRIFT: comments[].author.followersCount
+  PASS                    bob        GET /api/tags                        http=200  STATUS_MATCH/NOT_APPLICABLE
+
+run run_88c43b93f5754eac (label "conduit-5e127d8")  DRIFT=11  PASS=5

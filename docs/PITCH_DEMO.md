@@ -8,9 +8,14 @@ In another terminal: `npm run demo:agent -- drift` (this applies the one-line se
 
 **1:15 Decide.** Click *Review* on `grade_explanation`, choose **Block**, give a reason, record. History shows who/what/when/why.
 
-**1:45 The build fails.** `npm run ci:demo` (or the real PR run): green on main, red on the PR that returns the blocked field.
+**1:45 The build fails, then recovers.** `npm run ci:demo` (or the real PR run) prints four steps: green on main, **red** on the PR that returns the blocked field, **green** after the developer removes it, and **green** again if the reviewer instead decides Allow. This is the whole loop in 30 seconds.
 
-**2:15 The numbers, honestly.** "20 planted leaks: 20 surfaced, 19 as confirmed breaches, 1 as a review notice, 0 false confirmed alarms across 36 benign checks." and
+**2:15 The numbers, honestly.** "20 planted leaks: 19 confirmed breaches and 1 sent to review, 0 false confirmed alarms across 36 benign checks. A strict hand-written per-role schema catches the same leaks; default schemas catch none. What we add is the derived policy, the review queue and the gate." (docs/COMPARISON.md) and
 "One real third-party API (OWASP Juice Shop, local): 31 checks as 3 roles; 4 field leaks, 4 object-ownership failures, 4 review notices." See ACCURACY.md and trials/juice-shop/README.md for the limits.
 
 Always restore the demo API afterwards: `npm run demo:agent -- fix`.
+
+## If something fails on stage
+- Portal or target will not start: run `npm run ci:demo`, which starts its own target and needs nothing else.
+- Network or machine problem: play the recorded clip (see docs/REAL_PR_RECORDING.md for what to record).
+- Never disable authentication to make a demo work.

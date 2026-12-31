@@ -15,11 +15,15 @@ RUN npm ci
 
 COPY . .
 
-RUN npm run build -w @fieldfence/dashboard
+RUN npm run build
 
 ENV NODE_ENV=production
 ENV FIELDFENCE_HOST=0.0.0.0
-ENV FIELDFENCE_DB_PATH=/app/data/hosted-demo.db
+ENV FIELDFENCE_DB_PATH=/app/data/fieldfence.db
+ENV FIELDFENCE_STATIC_DIR=/app/packages/dashboard/dist
+ENV FIELDFENCE_TRUST_PROXY=true
+ENV FIELDFENCE_COOKIE_SECURE=auto
+ENV FIELDFENCE_PUBLIC_DEMO=true
 EXPOSE 10000
 
-CMD ["npx", "--no-install", "tsx", "scripts/hosted-server.ts"]
+CMD ["sh", "-c", "mkdir -p /app/data && FIELDFENCE_PORT=\"${PORT:-10000}\" exec node packages/backend/dist/server.cjs"]

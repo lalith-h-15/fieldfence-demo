@@ -5,5 +5,8 @@
   "scripts": {
     "test": "tsx --test --test-concurrency=1 --test-timeout=240000 test/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "ajv": "^8.21.0"
   }
 }

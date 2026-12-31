@@ -1,224 +1,168 @@
 # FieldFence
 
-**API response-authorization regression testing for Broken Object Property Level Authorization (BOPLA).**
+**Deterministic response-authorization (BOPLA) regression testing for REST APIs.**
 
-FieldFence tests APIs under different user roles, evaluates returned JSON fields against a deterministic authorization policy, and identifies explicitly denied fields exposed in API responses.
+FieldFence calls your API as different authenticated roles, evaluates every returned JSON property against a role-aware policy using a **frozen deterministic rule engine (Revision 2.3.5)**, and reports confirmed breaches, unreviewed drift, and operational errors — **without ever storing sensitive response values**.
 
-A central backend and live dashboard distinguish confirmed security findings from unreviewed field changes and operational failures, while minimizing the sensitive evidence stored.
+No LLM makes any authorization decision. The engine is a fixed rule matrix, and the backend independently re-checks every decision an agent claims against the frozen rules before persisting anything.
 
-Built for INCEPTRIX 3.0.
+## The problem: OWASP API3:2023 (BOPLA)
 
-**No LLM makes authorization decisions.** The frozen Revision 2.3.5 rule engine evaluates findings, and the backend independently validates submitted decisions.
+**Broken Object Property Level Authorization (BOPLA)** happens when an API returns object properties that the requesting role is not permitted to see — for example, a one-line serializer change (`out.risk_flag = s.risk_flag`) that leaves unit tests green and the UI unchanged, while silently leaking an internal field in JSON responses.
 
-> FieldFence is a **testing and detection workflow** run against APIs in development, staging, or CI. It does **not** block or proxy live production API traffic.
+FieldFence separates three distinct outcomes so real vulnerabilities are never buried under noise:
 
-## Live Demo
+| Classification | Meaning | Default exit code |
+|---|---|---:|
+| **`CONFIRMED_BOPLA`** | An explicitly denied property was returned in an eligible 2xx JSON response | `1` (blocks CI) |
+| **`DRIFT` / `REVIEW`** | An unreviewed property appeared; queued for human review (never labelled a vulnerability) | `0` (`1` with `--fail-on-drift`) |
+| **`OPERATIONAL_ERROR`** | Network failure, timeout, 5xx, invalid JSON, or auth failure (never treated as clean or BOPLA) | `3` |
 
-- **Live Dashboard:** https://fieldfence-demo-1.onrender.com
-- **Explainer Video:** https://youtu.be/eMO6r_JhLwk
-- **GitHub Repository:** https://github.com/lalith-h-15/fieldfence-demo
-- **Demo Login:** Reviewer credentials are provided in the INCEPTRIX submission PDF.
+## What FieldFence does — and does not — cover
 
-The live demo uses synthetic student data and runs on Render's free tier. The service may take time to wake up after inactivity, and demo data may reset after a restart.
+**In scope:**
+- Response-side property-level exposure detection (**BOPLA**) on `GET` endpoints returning JSON, using explicit role-based allow/deny policies.
+- Status/BFLA and BOLA assertions encoded in the frozen Revision 2.3.5 contract where configured.
+- Redacted, HMAC-SHA256-fingerprinted evidence (no response bodies or raw leaked values stored).
+- Human review workflow (`ALLOW` / `BLOCK` / `WAIVE`) for unreviewed drift, with append-only history.
+- Isolated, no-login public interactive demo (`/demo`) with live security topology and analytics computed directly from each run's real HTTP/agent payloads.
 
-The explainer video is intended to help judges understand the problem, the security concept, and the FieldFence workflow before exploring the implementation.
+**Out of scope:**
+- Not a complete API security platform, WAF, or runtime proxy.
+- Does not cover write-side authorization (`POST`/`PUT`/`PATCH`/`DELETE` mass assignment), GraphQL, gRPC, WebSockets, or unauthenticated endpoint discovery.
+- Does not discover authorization flaws not represented in the configured policy/manifest.
 
-## Honest Limitations
-
-See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for the full list. Summary:
-
-- **Physical two-computer deployment has not been validated.**
-- **The two-host scenario was simulated** using separate processes on a non-loopback network address.
-- **Optional 3D topology visualization was not implemented** (the Overview page uses a 2D SVG topology showing real agents and targets only).
-- **The complete verified test suite was run on Linux** (Node.js 22.x).
-- **Windows testing was attempted but did not fully pass.**
-- **No independent external security review has been performed** (the same AI model produced the code, tests, and internal audit).
-- **GET JSON responses only** today; no write methods, GraphQL, or automatic BOLA discovery.
+See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) and [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
 ## Architecture
 
-FieldFence separates observation from storage so raw API response values and target bearer tokens stay inside the agent by default. Only field paths, policy metadata, endpoint/role identifiers, and keyed HMAC-SHA256 fingerprints are sent to the backend.
-
 ```mermaid
 flowchart LR
-  Target["Target API (GET JSON per role)"] -->|GET| Agent["FieldFence Agent (CLI)"]
-  Policy["Policy JSON + Review Overrides"] --> Agent
-  Engine["Frozen Rev 2.3.5 Rule Engine"] <--> Agent
-  Agent -->|"POST redacted evidence (HMAC-SHA256)"| Backend["Central Backend (Express + SQLite)"]
-  Backend -->|"SSE live updates"| Dashboard["Live Dashboard (React SPA)"]
-  Reviewer["Human Reviewer"] -->|"Allow / Block / Waive"| Dashboard
-  Dashboard -->|"Session-authenticated POST"| Backend
-  Backend -.->|"GET policy-overrides (--apply-reviews)"| Agent
+  ID["Identities\n(per-role tokens)"] -->|credentials| AG["FieldFence Agent\n(@fieldfence/agent)"]
+  AG -->|HTTP GET| API["Target API\n(under test)"]
+  API -->|JSON response| AG
+  AG -->|evaluate| ENG["Frozen Engine\n(Rev 2.3.5)"]
+  ENG -->|property decisions\n+ redacted evidence| AG
+  AG -->|POST RunSubmission\n(bearer token)| BE["Central Backend\n(@fieldfence/backend\nExpress + node:sqlite)"]
+  BE -->|re-check frozen rules\natomic ingest + SSE| DB[("SQLite")]
+  BE -->|REST + SSE| UI["Dashboard (/console/)\n& Public Demo (/demo)"]
+  AG -.->|exit code 0 / 1 / 3| CI["CI Gate\n(GitHub Actions)"]
 ```
 
-**No LLM makes any authorization decision.** Every verdict is produced deterministically by the frozen rule engine and re-validated server-side by the backend.
+In the built-in public demo (`/demo`), every visitor run spins up its own isolated loopback `@fieldfence/target-api`, an in-memory SQLite database, random target tokens, and a unique **32-byte ephemeral evidence key** (`ephemeral: true`, `preview: false`) that is zeroed and cleared on destroy/reset. The pull request edit and CI pipeline graph inside `/demo` are **simulated and explicitly labelled**; the HTTP requests, agent execution, policy evaluation, backend consistency check, finding lifecycle, and exit codes are **real**.
 
-## What You Get
+## Technology stack
 
-| Piece | What it does |
-|---|---|
-| `packages/engine` | Frozen Revision 2.3.5 rule engine files + TypeScript adapter. |
-| `packages/contract` | Shared strict wire schema and verdict derivation. |
-| `packages/target-api` | Demo "student portal" API; a one-line dev change leaks `risk_flag` (breach) or `grade_explanation` (drift). |
-| `packages/agent` | CLI: real GET requests → engine → minimal redacted evidence → submit (plus `init` policy drafter). |
-| `packages/backend` | Auth, idempotent contract-validated ingest, SQLite (`node:sqlite`), findings, review decisions, and SSE. |
-| `packages/dashboard` | React SPA: Overview, Findings, Review queue, Execution history, Agents & targets, Settings & health. |
-| `trials/juice-shop` | Reproducible single-run trial against OWASP Juice Shop (honest limits in its README). |
-| `.github/` + `ci/` | Composite GitHub Action + workflow that fails a PR on a BLOCKED field; `npm run ci:demo` rehearses it locally. |
-| `packages/e2e` | Real-process scenarios 1–6, review loop, `init`, accuracy benchmark, and two-host simulation. |
+- **Runtime:** Node.js `>=22.5` (tested on Node 22 and Node 24; uses built-in `node:sqlite`)
+- **Language:** TypeScript (strict mode across all workspaces)
+- **Backend:** Express 5, `node:sqlite`, Zod, `bcryptjs`, Server-Sent Events (SSE)
+- **Frontend:** React 19, Vite, Vitest + Testing Library
+- **Engine:** Frozen JavaScript rule matrix (Revision 2.3.5, SHA-256 verified)
+- **Packaging:** npm workspaces, pinned `package-lock.json`, esbuild backend bundle, Docker (`node:22-slim`)
 
-## Classification
+## Key capabilities
 
-FieldFence keeps security breaches, unreviewed changes, and operational errors strictly separate. See [docs/CLASSIFICATION.md](docs/CLASSIFICATION.md) for the full truth table.
+- **Deterministic verification:** Backend re-derives every claimed property decision and verdict before ingest.
+- **Minimal redacted evidence:** Strict Zod schema rejects unexpected fields (no response body can be smuggled); evidence stores shape metadata and keyed HMAC-SHA256 fingerprints only.
+- **Ephemeral per-run demo keys (Revision 8):** Public demo runs generate unique 32-byte random keys via `@fieldfence/agent`'s `resolveEvidenceKey`, reused across all scans in the run, zeroed and cleared on destruction, and never exposed in responses or logs.
+- **Lifecycle race safety (Revision 8):** Resetting a demo run during active stage execution returns `409 DEMO_BUSY` instead of corrupting state; mid-flight destruction guards prevent post-destroy commits or stale failure logging.
+- **Live security topology & analytics (`/demo`):** Six-component topology driven by server-emitted `actor`/`edge` events, keyboard navigation (Enter/Space/arrow keys/`Home`/`End`), accessible edge labels, reduced-motion support, and mobile flow-list view.
+- **CI integration:** Local rehearsal (`npm run ci:demo`) plus reusable GitHub Action (`.github/actions/fieldfence`).
 
-- **CONFIRMED_BOPLA** — An explicitly denied field is present in an API response. This is the only classification treated as a confirmed BOPLA vulnerability.
-- **DRIFT** — An unreviewed field appears. It is a review item, **not** automatically a confirmed vulnerability.
-- **Operational errors** — 5xx responses, transport failures, timeouts, and related operational problems are **never** described as BOPLA vulnerabilities.
-
-## Requirements
-
-- **Node.js ≥ 22.5** (verified on 22.x; uses built-in `node:sqlite`, which Node.js marks as experimental)
-- **npm**
-- **No Docker or native builds required** for local execution (`Dockerfile` and `render.yaml` are included only for hosted deployment).
-
-## Quick Start
-
-Run the full demo on one computer (≈2 minutes).
-
-### 1. Install and configure
+## Quick start (local, ≈2 minutes)
 
 ```bash
-npm install
-npm run demo:setup
+npm ci
+npm run demo:setup        # creates local .env files, builds dashboard, prints admin password once
+npm run demo:start        # backend on :4200 + demo target API on :4100
 ```
 
-Setup creates the local `.env` files, builds the dashboard, and prints the generated dashboard password **once**.
+Open:
+- Public landing page: `http://127.0.0.1:4200/`
+- Public interactive demo (no login): `http://127.0.0.1:4200/demo`
+- Admin console (login required): `http://127.0.0.1:4200/console/`
 
-### 2. Start the application
+In a second terminal, run the real CLI scenarios against the target API:
 
 ```bash
-npm run demo:start
+npm run demo:agent -- clean    # clean run (exit 0)
+npm run demo:agent -- breach   # leaks risk_flag -> CONFIRMED_BOPLA (exit 1)
+npm run demo:agent -- drift    # adds grade_explanation -> DRIFT / review (exit 0)
+npm run demo:agent -- fix      # reverts target -> clean again (exit 0)
+npm run demo:reset             # restores target & clears backend data (keeps agents + users)
 ```
 
-Open: `http://127.0.0.1:4200`
+## Environment configuration
 
-Log in using username `admin` and the password printed during setup.
+See [packages/backend/.env.example](packages/backend/.env.example) for every setting, documented inline. Key variables:
 
-### 3. Run demo scenarios
+| Variable | Default | Purpose |
+|---|---|---|
+| `FIELDFENCE_PORT` | `4200` | Backend listen port (Dockerfile maps Render's `PORT` automatically) |
+| `FIELDFENCE_HOST` | `127.0.0.1` | Bind address (`0.0.0.0` in Docker/containers) |
+| `FIELDFENCE_DB_PATH` | `./data/fieldfence.db` | SQLite database file path |
+| `FIELDFENCE_STATIC_DIR` | unset | Path to built dashboard (`packages/dashboard/dist`) |
+| `FIELDFENCE_ALLOWED_ORIGINS` | `""` | Comma-separated allowed CORS origins (never `*`) |
+| `FIELDFENCE_ADMIN_USERNAME` | `admin` | Initial admin username |
+| `FIELDFENCE_ADMIN_PASSWORD` | unset | Bootstrap admin password (`>=12` chars, rejects weak passwords) |
+| `FIELDFENCE_TRUST_PROXY` | `false` | Enable behind TLS reverse proxy (Render/Nginx) |
+| `FIELDFENCE_COOKIE_SECURE` | `auto` | Session cookie `Secure` flag (`auto` / `true` / `false`) |
+| `FIELDFENCE_PUBLIC_DEMO` | `true` | Enables/disables `/api/public/v1/*` and `/demo` |
 
-In a second terminal:
+## Testing and verification
 
 ```bash
-npm run demo:agent -- clean
+npm run verify                 # frozen-engine SHA-256 check, secrets scan, lockfile check, typecheck, unit tests, build, e2e
+npm run verify -- --quick      # same, skipping e2e
+npm run check:lock             # verifies pinned integrity hashes and registry.npmjs.org origin
+npm run check:package          # ensures no DB, .env, node_modules, dist, or coverage artifacts
+npm run ci:demo                # local rehearsal of the CI gate
+npm run mutation -w @fieldfence/backend
+npm run mutation -w @fieldfence/agent
 ```
+
+Agent exit codes: `0` pass (or drift without `--fail-on-drift`), `1` finding/check failure, `2` usage/config error, `3` operational error, `4` submission failure.
+
+## Docker
 
 ```bash
-npm run demo:agent -- breach
+docker build -t fieldfence-demo .
+docker run --rm -p 10000:10000 \
+  -e PORT=10000 \
+  -e FIELDFENCE_ADMIN_PASSWORD="replace-with-a-strong-random-password" \
+  fieldfence-demo
 ```
 
-```bash
-npm run demo:agent -- drift
-```
+The container builds both `@fieldfence/dashboard` and `@fieldfence/backend`, binds to `0.0.0.0:${PORT:-10000}`, exposes `/healthz`, and serves the public site (`/`), interactive demo (`/demo`), and admin console (`/console/`) from one process.
 
-```bash
-npm run demo:agent -- fix
-```
-
-- `clean` — baseline run, no findings (exit `0`).
-- `breach` — adds `risk_flag` to the target → `CONFIRMED_BOPLA`, live on the dashboard (exit `1`).
-- `drift` — adds `grade_explanation` → `DRIFT` / review item, not a vulnerability (exit `0` unless `--fail-on-drift`).
-- `fix` — reverts the target serializer; agent runs clean again (exit `0`).
-
-### 4. Reset
-
-```bash
-npm run demo:reset
-```
-
-Restores the clean v1 target serializer and clears runs, executions, findings, evidence, events, and review decisions from the backend database while keeping existing agents and dashboard login users.
-
-## Two Computers
-
-You can run the backend and dashboard on machine B and the target API and agent on machine A. Authentication is never disabled; the agent uses its own revocable token.
-
-See [docs/TWO_COMPUTER.md](docs/TWO_COMPUTER.md) for steps, firewall notes, and the rehearsal checklist, and [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for common issues.
-
-> **Verification status:** This topology was **simulated** using separate processes on a non-loopback network address. Physical two-computer deployment has **not** been validated.
-
-## Commands and Exit Codes
-
-| Command | Purpose |
-|---|---|
-| `npm test` | Run every workspace's tests (includes e2e; takes several minutes). |
-| `npm run typecheck` | Run `tsc` type checking across all workspaces. |
-| `npm run build` | Build the dashboard (Vite) and backend (esbuild bundle). |
-| `npm run verify` | Frozen-hash check, secrets scan, typecheck, all tests, build, and e2e (`-- --quick` skips e2e). |
-| `npm run mutation -w @fieldfence/backend` | Mutation testing of backend auth, validation, review, and classification logic. |
-| `npm run mutation -w @fieldfence/agent` | Mutation testing of agent classification, overrides, and verdict logic. |
-| `npm run ci:demo` | Local rehearsal of the CI gate: green (exit `0`) on clean main, red (exit `1`) on blocked field. |
-| `npm run demo:*` | Demo setup, start, backend, target, agent scenarios, and reset. |
-
-**Agent exit codes:** `0` success / clean (drift alone exits `0` unless `--fail-on-drift`), `1` finding or check failure, `2` usage/config error, `3` operational error (or `--apply-reviews` fail-closed when overrides cannot be fetched), `4` backend submission failure.
-
-## Environment Configuration (Placeholders Only)
-
-Never commit real `.env` files, passwords, or tokens. Use the provided `.env.example` templates and pass secrets through environment variables:
-
-| Variable | Purpose |
-|---|---|
-| `TARGET_TOKEN_S101`, `TARGET_TOKEN_FACULTY_A`, `TARGET_TOKEN_FACULTY_B`, `TARGET_TOKEN_ADMIN1` | Per-role bearer tokens sent only by the agent to the target API. |
-| `FIELDFENCE_AGENT_TOKEN` | Separate bearer token used by the agent to authenticate to the backend. |
-| `FIELDFENCE_EVIDENCE_KEY` | Optional ≥ 32-char secret for keyed `HMAC-SHA256` fingerprints (ephemeral 32-byte key used if unset). |
-| `FIELDFENCE_ADMIN_PASSWORD` | Bootstrap dashboard admin password (≥ 12 chars, non-weak). |
-| `FIELDFENCE_REVIEWER_PASSWORD` | Required in hosted demo mode for the limited `reviewer` account. |
-
-## GitHub Actions Integration
-
-Use the composite action in `.github/actions/fieldfence` and pass a unique `run-label` from your calling workflow:
-
-```yaml
-- name: FieldFence authorization check
-  uses: ./.github/actions/fieldfence
-  with:
-    config: ci/agent.config.json
-    policy-overrides: ci/fieldfence.overrides.json
-    run-label: gh-${{ github.run_id }}
-```
-
-By default, `fail-on-drift` is `'false'` (only confirmed breaches fail with exit `1`). Set `fail-on-drift: 'true'` to also fail on unreviewed `DRIFT` fields.
-
-## Documentation
-
-- [ARCHITECTURE](docs/ARCHITECTURE.md) — system design, trust boundaries, and data flow
-- [API](docs/API.md) — backend agent and dashboard routes
-- [SECURITY](docs/SECURITY.md) — auth, redaction, keyed HMAC-SHA256 fingerprints, and scope limits
-- [CLASSIFICATION](docs/CLASSIFICATION.md) — property and verdict truth table
-- [REVIEW_WORKFLOW](docs/REVIEW_WORKFLOW.md) — Allow / Block / Waive queue and append-only history
-- [CI_GATE](docs/CI_GATE.md) — GitHub Action, workflow YAML, and local rehearsal
-- [INIT](docs/INIT.md) — `fieldfence-agent init` policy drafting aid
-- [ACCURACY](docs/ACCURACY.md) — self-authored regression benchmark and limits
-- [PITCH_DEMO](docs/PITCH_DEMO.md) — live presentation demo walkthrough
-- [TWO_COMPUTER](docs/TWO_COMPUTER.md) — split-host setup and checklist
-- [TROUBLESHOOTING](docs/TROUBLESHOOTING.md) — common setup and runtime issues
-- [KNOWN_LIMITATIONS](docs/KNOWN_LIMITATIONS.md) — verified gaps and unverified environments
-
-## Layout
+## Project structure
 
 ```text
 packages/
-  engine/       Frozen Revision 2.3.5 engine + adapter
-  contract/     Shared strict wire schema and verdict derivation
-  target-api/   Synthetic Student Portal demo API + portal page
-  agent/        CLI runner, init drafter, evidence redaction, submission
-  backend/      Express API, SQLite migrations, review queue, SSE
-  dashboard/    React + Vite live dashboard SPA
-  e2e/          End-to-end scenarios, review loop, benchmark, two-host sim
-scripts/        demo.mjs, verify.mjs, ci-demo.mjs, hosted-server.ts
-demo/           agent.config.json, policy.json, agent.env.example
-ci/             CI agent config and exported overrides example
-trials/         juice-shop trial artifacts and README
-docs/           Architecture, security, classification, and workflow docs
-.github/        Composite GitHub Action and workflow YAML
-Dockerfile      Single-service container build for hosted demo
-render.yaml     Render free-tier deployment blueprint
+  engine/       Frozen Revision 2.3.5 rule engine (8 SHA-256-verified files) + adapter
+  contract/     Strict Zod wire contract + shared verdict derivation
+  target-api/   Synthetic student portal API with clean (v1) and regressed (v2) serializers
+  agent/        CLI evaluator: HTTP GET -> engine -> redacted HMAC evidence -> submit
+  backend/      Express 5 + node:sqlite backend, consistency check, SSE, public demo engine
+  dashboard/    React 19 + Vite SPA (public site + /demo topology/analytics + /console/)
+  e2e/          Real-process end-to-end tests (scenarios 1-6, two-host sim, public demo)
+ci/             Demo CI config and policy overrides
+demo/           Local demo policy and agent config
+docs/           Architecture, security, threat model, demo guide, limitations
+scripts/        Verification, lockfile, package, demo, and CI rehearsal scripts
 ```
+
+## Documentation
+
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md) · [THREAT_MODEL.md](docs/THREAT_MODEL.md) · [SECURITY.md](docs/SECURITY.md)
+- [DEMO_GUIDE.md](docs/DEMO_GUIDE.md) · [PUBLIC_DEMO.md](docs/PUBLIC_DEMO.md) · [DEVELOPMENT.md](docs/DEVELOPMENT.md)
+- [CLASSIFICATION.md](docs/CLASSIFICATION.md) · [REVIEW_WORKFLOW.md](docs/REVIEW_WORKFLOW.md) · [CI_GATE.md](docs/CI_GATE.md)
+- [API.md](docs/API.md) · [ACCURACY.md](docs/ACCURACY.md) · [COMPARISON.md](docs/COMPARISON.md)
+- [KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) · [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) · [TWO_COMPUTER.md](docs/TWO_COMPUTER.md)
+- [REVISION_8_REPORT.md](REVISION_8_REPORT.md)
+
+## Contributing & security
+
+- Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md).
+- Vulnerability reports: see [SECURITY.md](SECURITY.md).
+- License: [LICENSE](LICENSE).

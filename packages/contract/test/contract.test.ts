@@ -36,3 +36,15 @@ test('exit codes are limited to the frozen set {0,1,3}; ids must match their for
   assert.equal(ExecutionResultSchema.safeParse({ ...result, execution_id: 'ex_short' }).success, false);
   assert.equal(RunSubmissionSchema.safeParse({ schema_version: 1, run: {}, results: [] }).success, false);
 });
+
+import { sensitiveReason } from '../src';
+test('sensitiveReason: flags credential-like and identifier-like words by whole word, not by substring', () => {
+  for (const [p, w] of [['deluxeToken', 'token'], ['lastLoginIp', 'ip'], ['user.api_key', 'api key'], ['data.items[].clientSecret', 'secret'], ['profile.SSN', 'ssn'], ['passwordHash', 'password'], ['access-key', 'access key'], ['IPAddress', 'ip']] as const) assert.equal(sensitiveReason(p), w, p);
+  for (const p of ['zip', 'description', 'ship_date', 'tripId', 'recipient', 'marks[].score', 'contact.address.city', 'tokenizer_version', 'keyboard', '']) assert.equal(sensitiveReason(p), null, p);
+});
+
+test('ExecutionResult: policy_key is optional, may be null, and must be 1..400 characters when present', () => {
+  const ok = (pk: unknown) => ExecutionResultSchema.safeParse({ ...result, ...(pk === undefined ? {} : { policy_key: pk }) }).success;
+  assert.equal(ok(undefined), true); assert.equal(ok(null), true); assert.equal(ok('custom-key'), true); assert.equal(ok('k'.repeat(400)), true);
+  assert.equal(ok(''), false); assert.equal(ok('k'.repeat(401)), false); assert.equal(ok(5), false);
+});

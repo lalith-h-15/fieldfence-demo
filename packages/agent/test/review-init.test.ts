@@ -7,7 +7,8 @@ import type { PolicyOverrides } from '@fieldfence/contract';
 import { applyOverrides, fetchOverrides, ReviewSyncError } from '../src/policy';
 import { loadConfig } from '../src/config';
 import { draftPolicy } from '../src/init';
-import { json, startServer } from './helpers';
+import { ctx, ep, json, startServer } from './helpers';
+import { runExecution } from '../src/run';
 
 const ov = (rules: PolicyOverrides['rules']): PolicyOverrides => ({ revision: 1, generated_at: new Date().toISOString(), decision_count: 1, rules });
 const BASE = { 'student|/api/me': { allow: ['id', 'name'], deny: ['secret'] }, 'admin|/api/me': { allow: ['*'], deny: [] } };
@@ -125,4 +126,33 @@ test('fetchOverrides: a non-200 answer is a failure EVEN IF its body looks like 
   }
   const ok = (async () => new Response(valid, { status: 200, headers: { 'content-type': 'application/json' } })) as unknown as typeof fetch;
   assert.deepEqual((await fetchOverrides('http://backend.invalid', 'agent-token-CCCCCCCCCCCCCCCCCCCCCC', 2000, ok)).rules, { 'a|/x': { allow: ['p'], deny: [] } });
+});
+
+test('init: a credential-looking field every role receives is drafted ALLOWED but FLAGGED; names never change the draft', async () => {
+  const serve = (extra: Record<string, unknown>) => startServer((req, res) => {
+    const base = roles[String(req.headers.authorization)];
+    if (!base) return json(res, 401, {});
+    json(res, 200, { id: 1, name: 'A', ...extra });
+  });
+  const run = async (extra: Record<string, unknown>) => { const s = await serve(extra); try { return await draftPolicy({ baseUrl: s.url, identities: idents(['student', 'faculty']), paths: ['/api/me'], timeoutMs: 2000, maxBodyBytes: 4096, now: new Date('2026-01-01T00:00:00Z') }); } finally { await s.close(); } };
+  const withSecret = await run({ deluxeToken: 't', lastLoginIp: '1.2.3.4', zip: '560001' });
+  const renamed = await run({ field_a: 't', field_b: '1.2.3.4', zip: '560001' });
+  assert.deepEqual(withSecret.policy._draft.sensitive_allowed['student|/api/me'], [{ path: 'deluxeToken', word: 'token' }, { path: 'lastLoginIp', word: 'ip' }], 'zip is not flagged');
+  assert.deepEqual(renamed.policy._draft.sensitive_allowed, {}, 'harmless names are not flagged');
+  // The flag is a warning only: the same shape with innocent names yields the same number of allowed fields and no denies.
+  assert.equal(withSecret.policy.rules['student|/api/me']!.allow.length, renamed.policy.rules['student|/api/me']!.allow.length);
+  assert.deepEqual(withSecret.policy.rules['student|/api/me']!.deny, []);
+  assert.ok(withSecret.warnings.some((w) => /credential- or identifier-looking/.test(w) && /changed nothing/.test(w)));
+});
+
+test('run results carry policy_key ONLY for a custom key (default identity|path stays off the wire)', async () => {
+  const s = await startServer((_q, res) => json(res, 200, { id: 1 }));
+  try {
+    const custom = await runExecution(ep({ policy_key: 'shared-policy' }), ctx(s.url, { policies: { 'shared-policy': { allow: ['id'], deny: [] } } }));
+    assert.equal(custom.policy_key, 'shared-policy');
+    const dflt = await runExecution(ep({ policy_key: undefined }), ctx(s.url, { policies: { 's101|/api/x': { allow: ['id'], deny: [] } } }));
+    assert.equal('policy_key' in dflt, false);
+    const none = await runExecution(ep({ policy_key: null }), ctx(s.url));
+    assert.equal('policy_key' in none, false);
+  } finally { await s.close(); }
 });

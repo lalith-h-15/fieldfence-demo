@@ -16,17 +16,19 @@ import type { Config } from '../src/config';
 import { migrate, openDb } from '../src/db';
 import type { Db } from '../src/db';
 import { SseHub } from '../src/sse';
+import { DemoManager } from '../src/demo/engine';
+import type { DemoOptions } from '../src/demo/engine';
 
 export const ADMIN_USER = 'admin';
 export const ADMIN_PASS = 'correct-horse-battery-staple';
 
 export interface TestBackend {
-  url: string; db: Db; cfg: Config; hub: SseHub; dir: string; dbPath: string; server: Server;
+  url: string; db: Db; cfg: Config; hub: SseHub; dir: string; dbPath: string; server: Server; demo: DemoManager;
   agent: { agentId: string; token: string };
   stop: () => Promise<void>;
 }
 
-export async function startBackend(opts: { dir?: string; env?: Record<string, string>; keepDir?: boolean; heartbeatMs?: number } = {}): Promise<TestBackend> {
+export async function startBackend(opts: { dir?: string; env?: Record<string, string>; keepDir?: boolean; heartbeatMs?: number; demo?: DemoOptions } = {}): Promise<TestBackend> {
   const dir = opts.dir ?? mkdtempSync(join(tmpdir(), 'ff-be-'));
   const dbPath = join(dir, 'ff.db');
   const cfg = loadConfig({ FIELDFENCE_DB_PATH: dbPath, FIELDFENCE_ADMIN_PASSWORD: ADMIN_PASS, FIELDFENCE_BCRYPT_COST: '4', FIELDFENCE_PORT: '0', ...opts.env });
@@ -34,19 +36,20 @@ export async function startBackend(opts: { dir?: string; env?: Record<string, st
   const existing = db.prepare("SELECT id FROM agents WHERE name = 'test-agent' AND revoked_at IS NULL").get();
   const agent = existing ? { agentId: (existing as { id: string }).id, token: '' } : createAgent(db, 'test-agent', 'test');
   const hub = new SseHub(db, cfg.maxSseClients, opts.heartbeatMs ?? 15_000);
-  const app = createApp({ db, cfg, hub });
+  const demo = new DemoManager(opts.demo);
+  const app = createApp({ db, cfg, hub, demo });
   const server = await new Promise<Server>((res) => { const s = app.listen(0, '127.0.0.1', () => res(s)); });
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const sockets = new Set<import('node:net').Socket>();
   server.on('connection', (s) => { sockets.add(s); s.on('close', () => sockets.delete(s)); });
   return {
-    url, db, cfg, hub, dir, dbPath, server, agent,
-    stop: async () => { hub.close(); for (const s of sockets) s.destroy(); await new Promise<void>((r) => server.close(() => r())); try { db.close(); } catch { /* closed */ } if (!opts.keepDir) rmSync(dir, { recursive: true, force: true }); },
+    url, db, cfg, hub, dir, dbPath, server, agent, demo,
+    stop: async () => { hub.close(); demo.closeAll(); for (const s of sockets) s.destroy(); await new Promise<void>((r) => server.close(() => r())); try { db.close(); } catch { /* closed */ } if (!opts.keepDir) rmSync(dir, { recursive: true, force: true }); },
   };
 }
 
 // ---------------------------------------------------------------- real agent results against a stub target
-export interface Item { identity?: string; path: string; status?: number; body?: unknown; ct?: string; expected_status?: number; object_access?: 'OWN' | 'FOREIGN' | 'NOT_APPLICABLE'; denial_scope?: 'FUNCTION' | 'OBJECT'; policy?: RolePolicy | null; id?: string }
+export interface Item { identity?: string; path: string; status?: number; body?: unknown; ct?: string; expected_status?: number; object_access?: 'OWN' | 'FOREIGN' | 'NOT_APPLICABLE'; denial_scope?: 'FUNCTION' | 'OBJECT'; policy?: RolePolicy | null; id?: string; customKey?: string }
 
 export const POLICY: RolePolicy = { allow: ['id', 'name'], deny: ['secret', 'risk_flag'] };
 const KEY = { key: new Uint8Array(32).fill(5), keyId: 'a1b2c3d4', ephemeral: false, preview: false };
@@ -64,8 +67,8 @@ export async function buildSubmission(label: string, items: Item[], run: Partial
   const results: ExecutionResult[] = [];
   try {
     for (const [n, it] of items.entries()) {
-      const ep = { id: it.id ?? `e${n}`, identity: it.identity ?? 's101', path: it.path, expected_status: it.expected_status ?? 200, object_access: it.object_access ?? 'NOT_APPLICABLE', denial_scope: it.denial_scope ?? 'OBJECT', policy_key: it.policy === null ? null : 'p' } as EndpointDef;
-      results.push(await runExecution(ep, { baseUrl: base, timeoutMs: 2000, maxBodyBytes: 100000, tokens: { [ep.identity]: 'target-token-0000000000000000' }, policies: { p: it.policy ?? POLICY }, runId, evidenceKey: KEY }));
+      const ep = { id: it.id ?? `e${n}`, identity: it.identity ?? 's101', path: it.path, expected_status: it.expected_status ?? 200, object_access: it.object_access ?? 'NOT_APPLICABLE', denial_scope: it.denial_scope ?? 'OBJECT', policy_key: it.policy === null ? null : it.customKey } as EndpointDef;
+      results.push(await runExecution(ep, { baseUrl: base, timeoutMs: 2000, maxBodyBytes: 100000, tokens: { [ep.identity]: 'target-token-0000000000000000' }, policies: { [`${ep.identity}|${ep.path}`]: it.policy ?? POLICY, ...(it.customKey ? { [it.customKey]: it.policy ?? POLICY } : {}) }, runId, evidenceKey: KEY }));
     }
   } finally { await new Promise<void>((r) => target.close(() => r())); }
   return {

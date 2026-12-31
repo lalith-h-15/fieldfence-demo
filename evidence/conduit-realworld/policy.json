@@ -1,0 +1,264 @@
+{
+  "revision": 1,
+  "note": "Derived from the public RealWorld response-format spec BEFORE the target was started. See POLICY_RATIONALE.md.",
+  "rules": {
+    "alice|/api/user": {
+      "allow": [
+        "user.bio",
+        "user.email",
+        "user.image",
+        "user.token",
+        "user.username"
+      ],
+      "deny": [
+        "user.password"
+      ]
+    },
+    "alice|/api/profiles/alice": {
+      "allow": [
+        "profile.bio",
+        "profile.following",
+        "profile.image",
+        "profile.username"
+      ],
+      "deny": [
+        "profile.email",
+        "profile.password",
+        "profile.token"
+      ]
+    },
+    "alice|/api/profiles/bob": {
+      "allow": [
+        "profile.bio",
+        "profile.following",
+        "profile.image",
+        "profile.username"
+      ],
+      "deny": [
+        "profile.email",
+        "profile.password",
+        "profile.token"
+      ]
+    },
+    "alice|/api/articles": {
+      "allow": [
+        "articlesCount",
+        "articles[].author.bio",
+        "articles[].author.following",
+        "articles[].author.image",
+        "articles[].author.username",
+        "articles[].body",
+        "articles[].createdAt",
+        "articles[].description",
+        "articles[].favorited",
+        "articles[].favoritesCount",
+        "articles[].slug",
+        "articles[].tagList",
+        "articles[].title",
+        "articles[].updatedAt"
+      ],
+      "deny": [
+        "articles[].author.email",
+        "articles[].author.password",
+        "articles[].author.token"
+      ]
+    },
+    "alice|/api/articles/feed": {
+      "allow": [
+        "articlesCount",
+        "articles[].author.bio",
+        "articles[].author.following",
+        "articles[].author.image",
+        "articles[].author.username",
+        "articles[].body",
+        "articles[].createdAt",
+        "articles[].description",
+        "articles[].favorited",
+        "articles[].favoritesCount",
+        "articles[].slug",
+        "articles[].tagList",
+        "articles[].title",
+        "articles[].updatedAt"
+      ],
+      "deny": [
+        "articles[].author.email",
+        "articles[].author.password",
+        "articles[].author.token"
+      ]
+    },
+    "alice|/api/articles/fieldfence-review-article": {
+      "allow": [
+        "article.author.bio",
+        "article.author.following",
+        "article.author.image",
+        "article.author.username",
+        "article.body",
+        "article.createdAt",
+        "article.description",
+        "article.favorited",
+        "article.favoritesCount",
+        "article.slug",
+        "article.tagList",
+        "article.title",
+        "article.updatedAt"
+      ],
+      "deny": [
+        "article.author.email",
+        "article.author.password",
+        "article.author.token"
+      ]
+    },
+    "alice|/api/articles/fieldfence-review-article/comments": {
+      "allow": [
+        "comments[].author.bio",
+        "comments[].author.following",
+        "comments[].author.image",
+        "comments[].author.username",
+        "comments[].body",
+        "comments[].createdAt",
+        "comments[].id",
+        "comments[].updatedAt"
+      ],
+      "deny": [
+        "comments[].author.email",
+        "comments[].author.password",
+        "comments[].author.token"
+      ]
+    },
+    "alice|/api/tags": {
+      "allow": [
+        "tags"
+      ],
+      "deny": []
+    },
+    "bob|/api/user": {
+      "allow": [
+        "user.bio",
+        "user.email",
+        "user.image",
+        "user.token",
+        "user.username"
+      ],
+      "deny": [
+        "user.password"
+      ]
+    },
+    "bob|/api/profiles/alice": {
+      "allow": [
+        "profile.bio",
+        "profile.following",
+        "profile.image",
+        "profile.username"
+      ],
+      "deny": [
+        "profile.email",
+        "profile.password",
+        "profile.token"
+      ]
+    },
+    "bob|/api/profiles/bob": {
+      "allow": [
+        "profile.bio",
+        "profile.following",
+        "profile.image",
+        "profile.username"
+      ],
+      "deny": [
+        "profile.email",
+        "profile.password",
+        "profile.token"
+      ]
+    },
+    "bob|/api/articles": {
+      "allow": [
+        "articlesCount",
+        "articles[].author.bio",
+        "articles[].author.following",
+        "articles[].author.image",
+        "articles[].author.username",
+        "articles[].body",
+        "articles[].createdAt",
+        "articles[].description",
+        "articles[].favorited",
+        "articles[].favoritesCount",
+        "articles[].slug",
+        "articles[].tagList",
+        "articles[].title",
+        "articles[].updatedAt"
+      ],
+      "deny": [
+        "articles[].author.email",
+        "articles[].author.password",
+        "articles[].author.token"
+      ]
+    },
+    "bob|/api/articles/feed": {
+      "allow": [
+        "articlesCount",
+        "articles[].author.bio",
+        "articles[].author.following",
+        "articles[].author.image",
+        "articles[].author.username",
+        "articles[].body",
+        "articles[].createdAt",
+        "articles[].description",
+        "articles[].favorited",
+        "articles[].favoritesCount",
+        "articles[].slug",
+        "articles[].tagList",
+        "articles[].title",
+        "articles[].updatedAt"
+      ],
+      "deny": [
+        "articles[].author.email",
+        "articles[].author.password",
+        "articles[].author.token"
+      ]
+    },
+    "bob|/api/articles/fieldfence-review-article": {
+      "allow": [
+        "article.author.bio",
+        "article.author.following",
+        "article.author.image",
+        "article.author.username",
+        "article.body",
+        "article.createdAt",
+        "article.description",
+        "article.favorited",
+        "article.favoritesCount",
+        "article.slug",
+        "article.tagList",
+        "article.title",
+        "article.updatedAt"
+      ],
+      "deny": [
+        "article.author.email",
+        "article.author.password",
+        "article.author.token"
+      ]
+    },
+    "bob|/api/articles/fieldfence-review-article/comments": {
+      "allow": [
+        "comments[].author.bio",
+        "comments[].author.following",
+        "comments[].author.image",
+        "comments[].author.username",
+        "comments[].body",
+        "comments[].createdAt",
+        "comments[].id",
+        "comments[].updatedAt"
+      ],
+      "deny": [
+        "comments[].author.email",
+        "comments[].author.password",
+        "comments[].author.token"
+      ]
+    },
+    "bob|/api/tags": {
+      "allow": [
+        "tags"
+      ],
+      "deny": []
+    }
+  }
+}
