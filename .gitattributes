@@ -1,0 +1,30 @@
+# Enforce LF line endings across all platforms so frozen SHA-256 checks
+# and anchor-based demo scripts behave identically on Linux, macOS, and Windows.
+* text=auto eol=lf
+
+# Explicitly pin frozen Revision 2.3.5 engine files to LF (SHA-256 verified).
+packages/engine/frozen/** text eol=lf
+
+# Source, scripts, configs, and docs.
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+
+# Binary files.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.pdf binary
+*.woff binary
+*.woff2 binary

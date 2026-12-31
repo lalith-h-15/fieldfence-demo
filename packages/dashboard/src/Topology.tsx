@@ -1,14 +1,13 @@
 // 2D topology: strictly derived from stored data. An edge exists only if an agent has actually submitted a run for that target;
 // colour/label come from the most recent run's real responses. No simulated nodes, no decorative traffic.
-import { useApi } from './useApi';
-import type { Agent, Target } from './types';
+// Receives non-sensitive agent summaries (id, name, status) from /overview so both admins and reviewers see the real topology without hitting admin-only /agents.
+import type { AgentSummary, Target } from './types';
 import { labelOf } from './ui';
 
 const COLOR: Record<string, string> = { REACHABLE: 'var(--ok)', DEGRADED: 'var(--caution)', UNREACHABLE: 'var(--danger)', ONLINE: 'var(--ok)', OFFLINE: 'var(--muted)', REVOKED: 'var(--danger)' };
 
-export function Topology({ targets }: { targets: Target[] }) {
-  const { data } = useApi<{ items: Agent[] }>('/agents');
-  const agentsWithRuns = (data?.items ?? []).filter((a) => targets.some((t) => t.agent_id === a.id));
+export function Topology({ targets, agents = [] }: { targets: Target[]; agents?: AgentSummary[] }) {
+  const agentsWithRuns = agents.filter((a) => targets.some((t) => t.agent_id === a.id));
   const origins = [...new Set(targets.map((t) => t.target_origin))];
   if (targets.length === 0) return <p className="muted">No target has been observed yet. Targets appear after an agent submits its first run.</p>;
   const rows = Math.max(agentsWithRuns.length, origins.length);

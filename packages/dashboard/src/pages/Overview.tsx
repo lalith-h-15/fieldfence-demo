@@ -73,7 +73,7 @@ export function Overview({ demo = false }: { demo?: boolean }) {
         </Card>
       </div>
 
-      <Card title="Topology" actions={<span className="muted">agents → target APIs (real state only)</span>}><Topology targets={data.targets} /></Card>
+      <Card title="Topology" actions={<span className="muted">agents → target APIs (real state only)</span>}><Topology targets={data.targets} agents={data.agents.items} /></Card>
 
       <Card title="Recent runs">
         {data.recent_runs.length === 0 ? <Empty title="No runs" /> : (

@@ -146,6 +146,33 @@ test('reviewer RBAC: reviewer can read dashboard APIs, cannot access admin-only 
   }
 });
 
+test('reviewer overview: returns only non-sensitive agent summaries while /agents stays admin-only', async () => {
+  const b = await startBackend();
+  try {
+    await ensureReviewer(b.db, b.cfg, { username: REVIEWER_USER, password: REVIEWER_PASS });
+    const adminSess = await login(b, 'admin', ADMIN_PASS);
+    const created = await post(b.url, '/api/v1/agents', { name: 'topology-agent' }, adminSess.headers);
+    assert.equal(created.status, 201);
+
+    const revSess = await login(b, REVIEWER_USER, REVIEWER_PASS);
+    const ov = await get(b.url, '/api/v1/overview', revSess.headers);
+    assert.equal(ov.status, 200);
+    const body = ov.body as { agents: { total: number; items: Array<Record<string, unknown>> } };
+    assert.ok(body.agents.total >= 2);
+    assert.equal(body.agents.items.length, body.agents.total);
+    for (const item of body.agents.items) {
+      assert.deepEqual(Object.keys(item).sort(), ['id', 'name', 'status']);
+    }
+    const added = body.agents.items.find((a) => a.name === 'topology-agent');
+    assert.ok(added, 'created agent should appear in overview agents.items');
+    assert.equal(added.status, 'OFFLINE');
+    assert.equal((await get(b.url, '/api/v1/agents', revSess.headers)).status, 403);
+    assert.equal((await get(b.url, '/api/v1/agents', adminSess.headers)).status, 200);
+  } finally {
+    await b.stop();
+  }
+});
+
 test('reviewer persistence: credentials survive restart and reprovisioning against the same DB file', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ff-rev-'));
   const dbPath = join(dir, 'ff.db');

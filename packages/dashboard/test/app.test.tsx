@@ -100,10 +100,24 @@ describe('overview', () => {
 
   it('topology draws nodes only for agents/targets that exist in the data', async () => {
     const t = { agent_id: 'ag_1', agent_name: 'laptop-agent', target_origin: 'http://10.0.0.5:4100', target_meta: null, run_id: 'r', received_at: new Date().toISOString(), mode: 'run', executions: 13, no_response: 13, health: 'UNREACHABLE' as const };
-    installApi({ ...AUTH, '/agents': { items: [{ id: 'ag_1', name: 'laptop-agent', created_at: '', created_by: 'admin', revoked_at: null, last_seen_at: new Date().toISOString(), last_run_at: null, runs: 1, status: 'ONLINE' }] }, '/overview': overview({ targets: [t] }) });
+    const m = installApi({ ...AUTH, '/overview': overview({ agents: { total: 1, online: 1, revoked: 0, items: [{ id: 'ag_1', name: 'laptop-agent', status: 'ONLINE' }] }, targets: [t] }) });
     renderApp(); await screen.findByRole('heading', { name: 'Overview' });
     expect(await screen.findByTestId('node-agent-laptop-agent')).toHaveTextContent('Online');
     expect(screen.getByTestId('node-target-http://10.0.0.5:4100')).toHaveTextContent('Unreachable');
+    expect(m.calls.some((c) => c.path === '/agents')).toBe(false);
+  });
+
+  it('reviewer overview renders topology without calling admin-only /agents endpoint', async () => {
+    const t = { agent_id: 'ag_demo', agent_name: 'demo-agent', target_origin: 'http://127.0.0.1:4100', target_meta: null, run_id: 'r1', received_at: new Date().toISOString(), mode: 'run', executions: 13, no_response: 0, health: 'REACHABLE' as const };
+    const m = installApi({
+      '/auth/me': { user: { username: 'reviewer', role: 'reviewer' } },
+      '/agents': () => ({ status: 403, body: { error: { code: 'FORBIDDEN', message: 'This action requires an administrator account.' } } }),
+      '/overview': overview({ agents: { total: 1, online: 0, revoked: 0, items: [{ id: 'ag_demo', name: 'demo-agent', status: 'OFFLINE' }] }, targets: [t] }),
+    });
+    renderApp(); await screen.findByRole('heading', { name: 'Overview' });
+    expect(await screen.findByTestId('node-agent-demo-agent')).toHaveTextContent('Offline');
+    expect(screen.getByTestId('node-target-http://127.0.0.1:4100')).toHaveTextContent('Reachable');
+    expect(m.calls.some((c) => c.path === '/agents')).toBe(false);
   });
 });
 

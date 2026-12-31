@@ -14,7 +14,9 @@ The frozen engine (Revision 2.3.5) is byte-identical to the original ZIP (checke
 ## Commands run on the final tree (all exit 0)
 | Command | Result |
 |---|---|
-| `FIELDFENCE_ORIGINAL_ZIP=…revision-2.3.5.zip npm run verify` | exit 0: frozen hashes + original-ZIP match, secrets scan, typecheck (7 workspaces), tests: engine 62, contract 6, target-api 27, agent 69, backend 103, dashboard 34, e2e 17 (**318**), production build, e2e scenarios |
+| `FIELDFENCE_ORIGINAL_ZIP=…revision-2.3.5.zip npm run verify` | exit 0 (Revision 3 snapshot): frozen hashes + original-ZIP match, secrets scan, typecheck (7 workspaces), tests: engine 62, contract 6, target-api 27, agent 69, backend 103, dashboard 34, e2e 17 (**318**), production build, e2e scenarios |
+| Post-`e080faa` verified baseline (before Topology/CRLF fixes) | **327** unique tests: engine 62, contract 6, target-api 27, agent 69, backend **111** (+8 in `reviewer-auth.test.ts`), dashboard **35** (+1 in `app.test.tsx`), e2e 17 |
+| Post-audit fixes (`Windows / Node v24.15.0`) | **329** unique tests (**328 pass, 0 fail, 1 skipped** `SEC-04` `chmod 600` on Windows): engine 62/62, contract 6/6, target-api 27/27, agent 69/69, backend 111/112 (+1 Windows skip), dashboard 36/36, e2e 17/17 |
 | `npm run mutation -w @fieldfence/backend` | exit 0: 49 evaluated, 49 killed |
 | `npm run mutation -w @fieldfence/agent` | exit 0: 34 evaluated, 33 killed, 1 documented equivalent (33/33 of the non-equivalent) |
 | `node scripts/ci-demo.mjs` | exit 0: main exit 0, PR exit 1 |
